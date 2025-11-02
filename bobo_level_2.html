@@ -1,0 +1,3198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOBO - 2</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, .05) 25%, rgba(255, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .05) 75%, rgba(255, 255, 255, .05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, .05) 25%, rgba(255, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .05) 75%, rgba(255, 255, 255, .05) 76%, transparent 77%, transparent),
+                #1a1a2e;
+            background-size: 50px 50px;
+            color: white;
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #00ff00;
+            text-shadow: 
+                4px 4px 0px #000,
+                -2px -2px 0px #000;
+            letter-spacing: 2px;
+            animation: pixel-flicker 3s infinite;
+        }
+
+        @keyframes pixel-flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        .game-container {
+            background: #16213e;
+            padding: 20px;
+            border: 8px solid #0f3460;
+            box-shadow: 
+                0 0 0 4px #000,
+                inset 0 0 0 4px #000;
+            width: fit-content;
+            max-width: 95vw;
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            transition: none;
+            margin: 0 auto; /* TAMBAHKAN untuk center */
+        }
+
+        /* Animasi shaking untuk ledakan */
+        .game-container.exploding {
+            animation: explosion-shake 0.8s steps(10, end);
+            background: #ff0000 !important;
+            border-color: #ffff00 !important;
+        }
+
+        @keyframes explosion-shake {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-10px, 0); }
+            20% { transform: translate(10px, 0); }
+            30% { transform: translate(0, -10px); }
+            40% { transform: translate(0, 10px); }
+            50% { transform: translate(-10px, 0); }
+            60% { transform: translate(10px, 0); }
+            70% { transform: translate(0, -10px); }
+            80% { transform: translate(0, 10px); }
+            90% { transform: translate(-5px, 0); }
+        }
+
+        .game-area {
+            flex-shrink: 1;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(15, 55px);
+            grid-template-rows: repeat(13, 55px);
+            gap: 2px;
+            background: #000;
+            padding: 8px;
+            border: 6px solid #0f3460;
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #000;
+            width: 855px;
+            height: 745px;
+            position: relative;
+        }
+
+        .cell {
+            width: 55px;
+            height: 55px;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            position: relative;
+            border: 2px solid #0a0a15;
+        }
+
+        .object {
+            /* existing code tetap... */
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;  /* ← UBAH JADI 45px atau 50px */
+            position: relative;
+            overflow: visible;
+            filter: drop-shadow(2px 2px 0px #000) brightness(1.1);
+            text-shadow: 
+                -2px -2px 0px #000,
+                2px -2px 0px #000,
+                -2px 2px 0px #000,
+                2px 2px 0px #000,
+                3px 3px 0px rgba(0,0,0,0.5);
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .object:hover {
+            filter: drop-shadow(2px 2px 0px #000) brightness(1.3);
+        }
+
+        /* ============================================
+        PIXEL ART SPRITE SYSTEM
+        ============================================ */
+        
+        .sprite {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            image-rendering: pixelated;
+        }
+
+        /* ============================================
+        BOBO CHARACTER - PIXEL ART STYLE
+        ============================================ */
+        
+        /* ============================================
+        BOBO CHARACTER - FULL PIXEL ART
+        ============================================ */
+        
+        .bobo {
+            width: 55px;
+            height: 55px;
+            position: relative;
+            background: transparent;
+            text-indent: -9999px !important;
+        }
+
+ 
+
+        /* Direction classes untuk BOBO */
+        .bobo.direction-up::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri tetap */
+                linear-gradient(#ff6b9d 0 0) 5px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 6px 2px / 4px 10px,
+                
+                /* Telinga kanan tetap */
+                linear-gradient(#ff6b9d 0 0) 29px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 30px 2px / 4px 10px,
+                
+                /* Kepala - pink (tanpa fitur wajah) */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        .bobo.direction-down::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri - lebih ke bawah */
+                linear-gradient(#ff6b9d 0 0) 5px 5px / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 6px 7px / 4px 10px,
+                
+                /* Telinga kanan - lebih ke bawah */
+                linear-gradient(#ff6b9d 0 0) 29px 5px / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 30px 7px / 4px 10px,
+                
+                /* Mata kiri - lebih ke bawah */
+                linear-gradient(#fff 0 0) 8px 25px / 7px 7px,
+                linear-gradient(#000 0 0) 10px 27px / 3px 3px,
+
+                /* Mata kanan - lebih ke bawah */
+                linear-gradient(#fff 0 0) 25px 25px / 7px 7px,
+                linear-gradient(#000 0 0) 27px 27px / 3px 3px,
+
+                /* Hidung - lebih ke bawah */
+                linear-gradient(#000 0 0) 18px 33px / 4px 3px,
+
+                /* Kumis kiri - lebih ke bawah */
+                linear-gradient(#000 0 0) 2px 34px / 10px 1px,
+                linear-gradient(#000 0 0) 3px 37px / 9px 1px,
+
+                /* Kumis kanan - lebih ke bawah */
+                linear-gradient(#000 0 0) 28px 34px / 10px 1px,
+                linear-gradient(#000 0 0) 28px 37px / 9px 1px,
+
+                /* Mulut - lebih ke bawah */
+                linear-gradient(#000 0 0) 16px 37px / 2px 4px,
+                linear-gradient(#000 0 0) 22px 37px / 2px 4px,
+                linear-gradient(#000 0 0) 16px 40px / 8px 1px,
+
+                /* Kepala */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        .bobo.direction-left::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri - lebih ke kiri */
+                linear-gradient(#ff6b9d 0 0) 2px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 3px 2px / 4px 10px,
+                
+                /* Telinga kanan - lebih ke kiri */
+                linear-gradient(#ff6b9d 0 0) 26px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 27px 2px / 4px 10px,
+                
+                /* Mata kiri - lebih ke kiri */
+                linear-gradient(#fff 0 0) 5px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 7px 22px / 3px 3px,
+
+                /* Mata kanan - lebih ke kiri */
+                linear-gradient(#fff 0 0) 22px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 24px 22px / 3px 3px,
+
+                /* Hidung - lebih ke kiri */
+                linear-gradient(#000 0 0) 15px 28px / 4px 3px,
+
+                /* Kumis kiri - lebih ke kiri */
+                linear-gradient(#000 0 0) 0px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 0px 32px / 9px 1px,
+
+                /* Kumis kanan - lebih ke kiri */
+                linear-gradient(#000 0 0) 25px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 25px 32px / 9px 1px,
+
+                /* Mulut - lebih ke kiri */
+                linear-gradient(#000 0 0) 13px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 19px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 13px 35px / 8px 1px,
+
+                /* Kepala */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        .bobo.direction-right::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri - lebih ke kanan */
+                linear-gradient(#ff6b9d 0 0) 8px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 9px 2px / 4px 10px,
+                
+                /* Telinga kanan - lebih ke kanan */
+                linear-gradient(#ff6b9d 0 0) 32px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 33px 2px / 4px 10px,
+                
+                /* Mata kiri - lebih ke kanan */
+                linear-gradient(#fff 0 0) 11px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 13px 22px / 3px 3px,
+
+                /* Mata kanan - lebih ke kanan */
+                linear-gradient(#fff 0 0) 28px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 30px 22px / 3px 3px,
+
+                /* Hidung - lebih ke kanan */
+                linear-gradient(#000 0 0) 21px 28px / 4px 3px,
+
+                /* Kumis kiri - lebih ke kanan */
+                linear-gradient(#000 0 0) 5px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 6px 32px / 9px 1px,
+
+                /* Kumis kanan - lebih ke kanan */
+                linear-gradient(#000 0 0) 31px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 31px 32px / 9px 1px,
+
+                /* Mulut - lebih ke kanan */
+                linear-gradient(#000 0 0) 19px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 25px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 19px 35px / 8px 1px,
+
+                /* Kepala */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        
+
+        /* Walking animation - pixel style */
+        @keyframes pixel-walk {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        
+        .bobo.walking {
+            animation: pixel-walk 0.3s steps(2, end);
+        }
+
+        /* ============================================
+        WALL - BRICK PIXEL ART
+        ============================================ */
+        
+        .wall {
+            background: transparent !important;
+        }
+
+        .wall .sprite {
+            background: 
+                /* Outline */
+                linear-gradient(#000 0 0) 0 0 / 4px 100% no-repeat,
+                linear-gradient(#000 0 0) calc(100% - 4px) 0 / 4px 100% no-repeat,
+                linear-gradient(#000 0 0) 0 0 / 100% 4px no-repeat,
+                linear-gradient(#000 0 0) 0 calc(100% - 4px) / 100% 4px no-repeat,
+                /* Brick pattern */
+                repeating-linear-gradient(
+                    0deg,
+                    #7f8c8d 0px, #7f8c8d 12px,
+                    #000 12px, #000 14px,
+                    #95a5a6 14px, #95a5a6 26px,
+                    #000 26px, #000 28px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0px, transparent 24px,
+                    #000 24px, #000 26px
+                );
+            border: 4px solid #000;
+        }
+
+        /* ============================================
+        FLAG - PIXEL CHECKERED FLAG
+        ============================================ */
+        
+        .flag {
+            background: transparent !important;
+        }
+
+        .flag .sprite {
+            background: 
+                /* Pole */
+                linear-gradient(#654321 0 0) 8px 4px / 4px 48px no-repeat,
+                linear-gradient(#000 0 0) 12px 4px / 2px 48px no-repeat,
+                /* Flag - checkered pattern */
+                repeating-conic-gradient(#000 0% 25%, #f1c40f 0% 50%) 16px 12px / 28px 28px no-repeat,
+                /* Flag outline */
+                linear-gradient(#000 0 0) 14px 10px / 32px 2px no-repeat,
+                linear-gradient(#000 0 0) 14px 40px / 32px 2px no-repeat,
+                linear-gradient(#000 0 0) 14px 10px / 2px 32px no-repeat,
+                linear-gradient(#000 0 0) 44px 10px / 2px 32px no-repeat;
+            animation: pixel-flag-wave 1s steps(4, end) infinite;
+        }
+
+        @keyframes pixel-flag-wave {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(2px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(-2px); }
+        }
+
+        /* ============================================
+        ROCK - PIXEL STONE
+        ============================================ */
+        
+        .rock {
+            background: transparent !important;
+        }
+
+        .rock::before {
+            content: '';
+            width: 40px;
+            height: 40px;
+            border-radius: 40%;
+            background:
+                radial-gradient(circle at 30% 30%,
+                #c9a887 0%,
+                #a0826d 25%,
+                #8b7355 50%,
+                #6b5644 75%);
+            filter: drop-shadow(2px 2px 4px
+                rgba(0,0,0,0.5));
+            position: relative;
+        }
+
+        .rock::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            top: 8px;
+            left: 8px;
+            opacity: 0.8;
+            filter: drop-shadow(1px 1px 2px
+                rgba(0,0,0,0.3));
+        }
+
+
+        /* ============================================
+        BOMB - PIXEL BOMB
+        ============================================ */
+        
+        .bomb {
+            background: transparent !important;
+        }
+
+        .bomb .sprite {
+            position: relative;
+            background: 
+                /* Fuse */
+                linear-gradient(#8b4513 0 0) 26px 4px / 4px 12px no-repeat,
+                /* Spark */
+                linear-gradient(#ffff00 0 0) 24px 2px / 8px 4px no-repeat,
+                /* Body outline */
+                linear-gradient(#000 0 0) 12px 16px / 32px 32px no-repeat,
+                /* Body */
+                linear-gradient(#2a2a2a 0 0) 16px 20px / 24px 24px no-repeat,
+                /* Highlight */
+                linear-gradient(#4a4a4a 0 0) 20px 24px / 8px 8px no-repeat;
+            animation: pixel-bomb-blink 0.5s steps(2, end) infinite;
+        }
+
+        @keyframes pixel-bomb-blink {
+            0%, 50% { filter: brightness(1); }
+            51%, 100% { filter: brightness(1.3); }
+        }
+
+        /* ============================================
+        TURRET - PIXEL GUN
+        ============================================ */
+        
+        .turret {
+            background: transparent !important;
+        }
+
+        .turret .sprite {
+            background: 
+                /* Base outline */
+                linear-gradient(#000 0 0) 16px 20px / 24px 24px no-repeat,
+                /* Base */
+                linear-gradient(#34495e 0 0) 20px 24px / 16px 16px no-repeat,
+                /* Barrel outline */
+                linear-gradient(#000 0 0) 4px 28px / 20px 8px no-repeat,
+                /* Barrel */
+                linear-gradient(#e74c3c 0 0) 6px 30px / 16px 4px no-repeat,
+                /* Red ring */
+                linear-gradient(#c0392b 0 0) 16px 20px / 24px 4px no-repeat,
+                linear-gradient(#c0392b 0 0) 16px 40px / 24px 4px no-repeat,
+                linear-gradient(#c0392b 0 0) 16px 24px / 4px 16px no-repeat,
+                linear-gradient(#c0392b 0 0) 36px 24px / 4px 16px no-repeat;
+            animation: pixel-turret-glow 1s steps(4, end) infinite;
+        }
+
+        @keyframes pixel-turret-glow {
+            0%, 50% { filter: brightness(1); }
+            51%, 100% { filter: brightness(1.2) drop-shadow(0 0 4px #ff0000); }
+        }
+
+        .bullet {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #ffff00;
+            border: 2px solid #000;
+            z-index: 10;
+            box-shadow: 0 0 0 2px #ffaa00;
+            transition: none;
+            animation: pixel-bullet-flash 0.2s steps(2, end) infinite;
+        }
+
+        @keyframes pixel-bullet-flash {
+            0%, 50% { background: #ffff00; }
+            51%, 100% { background: #ffaa00; }
+        }
+
+        /* ============================================
+        PORTAL - PIXEL VORTEX
+        ============================================ */
+        
+        .portal1, .portal2 {
+            background: transparent !important;
+            width:50%;
+            height: 80%;
+        }
+
+        .portal1.object {
+            width: 50%;
+            height: 70%;
+            border-radius: 50%;
+            background: 
+            conic-gradient(from 0deg, #9b59b6 0deg, #6c3483 90deg, #9b59b6 180deg, #6c3483 270deg, #9b59b6 360deg),
+            radial-gradient(circle at 50% 50%, #4a235a 0%, #2a1145 50%, #1a0b2e 100%);
+            box-shadow: 
+                inset 0 0 15px rgba(155, 89, 182, 0.6),
+                0 0 20px rgba(155, 89, 182, 0.8),
+                0 0 40px rgba(155, 89, 182, 0.4),
+                inset 0 0 0 3px rgba(155, 89, 182, 0.5);
+            border: 3px solid #9b59b6;
+            animation: portal-spin 3s linear infinite;
+        }
+
+        .portal2.object {
+            width: 50%;
+            height: 70%;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at 35% 35%, rgba(230, 126, 34, 0.8), transparent 30%),
+                radial-gradient(circle at 50% 50%, #6b3410 0%, #3d1f09 50%, #1a0d04 100%);
+            box-shadow: 
+                inset 0 0 15px rgba(230, 126, 34, 0.6),
+                0 0 20px rgba(230, 126, 34, 0.8),
+                0 0 40px rgba(230, 126, 34, 0.4),
+                inset 0 0 0 3px rgba(230, 126, 34, 0.5);
+            border: 3px solid #e67e22;
+            animation: portal-spin 3s linear infinite;
+        }
+
+
+        @keyframes portal-spin {
+            0% { transform: translateZ(0) rotate(0deg); }
+            100% { transform: translateZ(0) rotate(360deg); }
+        }
+
+        .portal1.object, .portal2.object {
+            animation: portal-spin 3s linear infinite !important;
+            animation-play-state: running !important;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+
+
+        /* ============================================
+        MAGNET - PIXEL HORSESHOE
+        ============================================ */
+        
+        .magnet {
+            background: transparent !important;
+        }
+
+        .magnet .sprite {
+            background: 
+                /* Outline */
+                linear-gradient(#000 0 0) 12px 12px / 32px 36px no-repeat,
+                /* Left pole - red */
+                linear-gradient(#ff6b6b 0 0) 14px 14px / 12px 32px no-repeat,
+                /* Right pole - blue */
+                linear-gradient(#4dabf7 0 0) 30px 14px / 12px 32px no-repeat,
+                /* Center connector */
+                linear-gradient(#ddd 0 0) 18px 42px / 20px 4px no-repeat,
+                /* N and S markers */
+                linear-gradient(#fff 0 0) 16px 18px / 6px 2px no-repeat,
+                linear-gradient(#fff 0 0) 16px 22px / 2px 6px no-repeat,
+                linear-gradient(#fff 0 0) 20px 22px / 2px 6px no-repeat,
+                linear-gradient(#fff 0 0) 34px 18px / 6px 6px no-repeat;
+            animation: pixel-magnet-pulse 1s steps(4, end) infinite;
+        }
+
+        @keyframes pixel-magnet-pulse {
+            0%, 50% { filter: brightness(1); }
+            51%, 100% { filter: brightness(1.2); }
+        }
+
+        .object.magnetically-moving {
+            animation: pixel-shake 0.2s steps(2, end) infinite;
+        }
+
+        @keyframes pixel-shake {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(-2px); }
+        }
+
+        /* ============================================
+        TEXT BLOCKS - PIXEL STYLE
+        ============================================ */
+        
+        .text { 
+            background: #3498db;
+            color: white;
+            font-size: 8px;
+            text-align: center;
+            line-height: 1.2;
+            padding: 12px 8px;
+            border: 4px solid #000;
+            box-shadow: 
+                inset -2px -2px 0px #2980b9,
+                inset 2px 2px 0px #5dade2,
+                4px 4px 0px #000;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 35px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            font-weight: 100;
+        }
+
+        .text.noun { 
+            background: #000000;
+            box-shadow: 
+                inset -2px -2px 0px #d35400,
+                inset 2px 2px 0px #f39c12,
+                4px 4px 0px #000;
+        }
+        
+        .text.verb { 
+            background: #FFB800;
+            font-size: 10px;
+            color: BLACK;
+            box-shadow: 
+                inset -2px -2px 0px #8e44ad,
+                inset 2px 2px 0px #bb8fce,
+                4px 4px 0px #000;
+        }
+        
+        .text.property { 
+            background: #ffffff;
+            color: BLACK;
+            box-shadow: 
+                inset -2px -2px 0px #229954,
+                inset 2px 2px 0px #52be80,
+                4px 4px 0px #000;
+        }
+
+        .text.player-controlled {
+            animation: pixel-player-blink 1s steps(4, end) infinite;
+            box-shadow: 
+                inset -2px -2px 0px #e67e22,
+                inset 2px 2px 0px #f1c40f,
+                4px 4px 0px #000,
+                0 0 0 4px #f39c12;
+        }
+
+        @keyframes pixel-player-blink {
+            0%, 50% { border-color: #f39c12; }
+            51%, 100% { border-color: #000; }
+        }
+
+        /* ============================================
+        CONTROLS & UI - PIXEL STYLE
+        ============================================ */
+
+
+
+        /* ============================================
+        WIN/LOSE MESSAGES - PIXEL STYLE
+        ============================================ */
+
+        .win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #27ae60;
+            color: white;
+            padding: 30px;
+            border: 8px solid #000;
+            font-size: 16px;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            box-shadow: 
+                inset -4px -4px 0px #229954,
+                inset 4px 4px 0px #52be80,
+                8px 8px 0px #000;
+            font-family: 'Press Start 2P', monospace;
+            display: none !important;
+        }
+
+        .lose-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #e74c3c;
+            color: white;
+            padding: 30px;
+            border: 8px solid #000;
+            font-size: 16px;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            box-shadow: 
+                inset -4px -4px 0px #c0392b,
+                inset 4px 4px 0px #ec7063,
+                8px 8px 0px #000;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .lose-message button {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            padding: 15px 30px;
+            background: #0f3460;
+            color: #00ff00;
+            border: 4px solid #00ff00;
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #000,
+                0 8px 0 #000;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: none;
+        }
+
+        .lose-message button:hover {
+            background: #00ff00;
+            color: #000;
+            border-color: #00ff00;
+            transform: translateY(4px);
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #000,
+                0 4px 0 #000;
+        }
+
+        .lose-message button:active {
+            transform: translateY(8px);
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #000;
+        }
+
+        .lose-message button {
+            display: none; /* Sembunyikan button lama */
+        }
+
+        .try-again-text {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            color: #00ff00;
+            text-align: center;
+            letter-spacing: 2px;
+            animation: blink-text 1s steps(2, end) infinite;
+            margin-top: 10px;
+        }
+
+        @keyframes blink-text {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+
+        .rules-info {
+            background: #16213e;
+            padding: 15px;
+            border: 4px solid #0f3460;
+            margin-top: 20px;
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #000;
+        }
+
+        .rules-info h4 {
+            margin: 0 0 10px 0;
+            color: #f39c12;
+            font-size: 10px;
+        }
+
+        .rules-info ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #ecf0f1;
+            font-size: 7px;
+            line-height: 1.6;
+        }
+
+        .congratulations-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #f1c40f;
+            text-shadow: 
+                4px 4px 0px #000,
+                -2px -2px 0px #e74c3c;
+            z-index: 2000;
+            display: none;
+            animation: pixel-congrats 2s steps(8, end);
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        @keyframes pixel-congrats {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Scanline effect untuk retro CRT look */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+    <h1>BOBO - Level 2</h1>
+
+    <div class="stars" id="stars"></div>
+    
+    <div class="game-container" id="gameContainer">
+        <div class="game-area">
+            <div class="game-grid" id="gameGrid"></div>
+        </div>
+        
+    </div>
+
+    <div class="win-message" id="winMessage">
+        🎉 MENANG! 🎉<br>
+        <span id="winReason">Anda berhasil menyentuh bendera!</span><br><br>
+        <button onclick="resetGame()">Main Lagi</button>
+    </div>
+
+    <div class="lose-message" id="loseMessage">
+        💥 BOOM! 💥<br>
+        <span id="loseReason">Anda terkena ledakan bom!</span><br><br>
+        <div class="try-again-text">Press ENTER to Try Again</div>
+    </div>
+
+    <div class="congratulations-animation" id="congratsAnimation">
+        CONGRATULATIONS!
+    </div>
+
+    <audio id="bgm" autoplay loop>
+        <source src="sound_effect/bobo_level.mp3" type="audio/mp3">
+    </audio>
+
+
+    <script>
+        document.getElementById('bgm').volume = 0.37; // nilai 0-1 (0.5 = 50%)
+        const GRID_WIDTH = 15;
+        const GRID_HEIGHT = 13;
+        
+        let gameState = {
+            objects: {},
+            rules: [],
+            bullets: [],
+            history: [],
+            maxHistorySize: 100000,
+            gameWon: false,
+            gameLost: false,
+            turretShootTimer: null,
+            isAnimating: false  // TAMBAHKAN INI
+        };
+
+        const footstepSound = new Audio('sound_effect/bobo_suaraBoboJalan.mp3');
+        const congratsSound = new Audio('sound_effect/bobo_congratulations.mp3');
+        footstepSound.volume = 0.15; // Atur volume antara 0-1
+
+        const keysPressed = {};
+        const keysProcessed = {};
+
+        const boomSound = new Audio('sound_effect/bobo_suaraBOOM.mp3');
+        boomSound.volume = 0.8; // Sesuaikan volume sesuai kebutuhan
+
+        const OBJECT_TYPES = {
+            BOBO: { symbol: '', class: 'bobo' },
+            WALL: { symbol: '🧱', class: 'wall' },
+            FLAG: { symbol: '🏁', class: 'flag' },
+            ROCK: { symbol: '', class: 'rock' },
+            BOMB: { symbol: '💣', class: 'bomb' },
+            TURRET: { symbol: '🔫', class: 'turret' },
+            PORTAL1: { symbol: '', class: 'portal1' },
+            PORTAL2: { symbol: '', class: 'portal2' },
+            MAGNET: { symbol: '🧲', class: 'magnet' }
+        };
+
+        const TEXT_TYPES = {
+            // Nouns
+            'BOBO': { class: 'text noun', type: 'noun' },
+            'WALL': { class: 'text noun', type: 'noun' },
+            'FLAG': { class: 'text noun', type: 'noun' },
+            'ROCK': { class: 'text noun', type: 'noun' },
+            'TEXT': { class: 'text noun', type: 'noun' },
+            'BOMB': { class: 'text noun', type: 'noun' },
+            'TURRET': { class: 'text noun', type: 'noun' },
+            
+            // Verb
+            'IS': { class: 'text verb', type: 'verb' },
+            
+            // Properties
+            'YOU': { class: 'text property', type: 'property' },
+            'STOP': { class: 'text property', type: 'property' },
+            'WIN': { class: 'text property', type: 'property' },
+            'PUSH': { class: 'text property', type: 'property' },
+            'BOOM': { class: 'text property', type: 'property' },
+            'SHOOT': { class: 'text property', type: 'property' },
+            // Di TEXT_TYPES bagian Nouns, tambahkan:
+            'PORTAL1': { class: 'text noun', type: 'noun' },
+            'PORTAL2': { class: 'text noun', type: 'noun' },
+
+            // Di TEXT_TYPES bagian Properties, tambahkan:
+            'ON': { class: 'text property', type: 'property' }
+        };
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 50;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function initGame() {
+            gameState.objects = {};
+            gameState.rules = [];
+            gameState.bullets = [];
+            gameState.history = [];
+            gameState.gameWon = false;
+            gameState.gameLost = false;
+            gameState.boboDirection = 'right';
+            
+            // Clear any existing timers
+            if (gameState.turretShootTimer) {
+                clearInterval(gameState.turretShootTimer);
+                gameState.turretShootTimer = null;
+            }
+            
+            // Setup initial level
+            setupLevel1();
+            
+            // Create grid
+            createGrid();
+            parseRules();
+            updateDisplay();
+            updateUndoButton();
+            updateRulesDisplay();
+            startTurretSystem();
+            createStars();
+        }
+
+        function setupLevel1() {
+            
+            placeObject(2, 6, 'BOBO')
+            placeObject(4, 4, 'WALL');
+            placeObject(5, 4, 'WALL');
+            placeObject(6, 4, 'WALL');
+            placeObject(7, 4, 'WALL');
+            placeObject(8, 4, 'WALL');
+            placeObject(9, 4, 'WALL');
+            placeObject(10, 4, 'WALL');
+            placeObject(11, 4, 'WALL');
+            placeObject(12, 4, 'WALL');
+            placeObject(13, 4, 'WALL');
+            placeObject(14, 4, 'WALL');
+
+            
+
+            placeObject(4, 8, 'WALL');
+            placeObject(5, 8, 'WALL');
+            placeObject(6, 8, 'WALL');
+            placeObject(7, 8, 'WALL');
+            placeObject(8, 8, 'WALL');
+            placeObject(9, 8, 'WALL');
+            placeObject(10, 8, 'WALL');
+            placeObject(11, 8, 'WALL');
+            placeObject(12, 8, 'WALL');
+            placeObject(13, 8, 'WALL');
+            placeObject(14, 8, 'WALL');
+
+            placeObject(11, 5, 'WALL');
+            placeObject(11, 6, 'WALL');
+            placeObject(11, 7, 'WALL');
+
+
+            
+            placeObject(13, 6, 'FLAG');
+
+            // placeObject(3, 8, 'ROCK'); // Commented out untuk testing
+            placeObject(8, 5, 'ROCK');
+            placeObject(8, 6, 'ROCK');
+            placeObject(8, 7, 'ROCK');
+            
+            // Place rule texts - BOBO IS YOU
+            placeText(2, 10, 'BOBO');
+            placeText(3, 10, 'IS');
+            placeText(4, 10, 'YOU');
+            
+            // WALL IS STOP
+            placeText(10, 0, 'WALL');
+            placeText(10, 1, 'IS');
+            placeText(10, 2, 'STOP');
+            
+            // FLAG IS WIN
+            placeText(10, 10, 'FLAG');
+            placeText(11, 10, 'IS');
+            placeText(12, 10, 'WIN');
+            
+            // ROCK IS PUSH
+            placeText(3, 2, 'ROCK');
+            placeText(4, 2, 'IS');
+            placeText(5, 2, 'PUSH');
+            
+            // TEXT IS PUSH (semua teks bisa didorong)
+            placeText(6, 12, 'TEXT');
+            placeText(7, 12, 'IS');
+            placeText(8, 12, 'PUSH');
+
+        }
+
+        function placeObject(x, y, type) {
+            const key = `${x},${y}`;
+            if (!gameState.objects[key]) {
+                gameState.objects[key] = [];
+            }
+            gameState.objects[key].push({ 
+                type: 'object', 
+                subType: type,
+                id: Math.random().toString(36)
+            });
+        }
+
+        function placeText(x, y, text) {
+            const key = `${x},${y}`;
+            if (!gameState.objects[key]) {
+                gameState.objects[key] = [];
+            }
+            gameState.objects[key].push({ 
+                type: 'text', 
+                subType: text,
+                id: Math.random().toString(36)
+            });
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${x}-${y}`;
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function startTurretSystem() {
+            // Start turret shooting system - bullets move every 200ms for fast movement
+            gameState.turretShootTimer = setInterval(() => {
+                if (!gameState.gameWon && !gameState.gameLost) {
+                    updateBullets();
+                    ensureTurretShooting(); // Check if turrets need to shoot new bullets
+                }
+            }, 40);
+        }
+
+        function ensureTurretShooting() {
+
+            if (gameState.isAnimating) {
+                return; // Don't shoot during animations
+            }
+
+            // Check if TURRET IS SHOOT rule is active
+            const turretIsShoot = gameState.rules.some(rule => 
+                rule.subject === 'TURRET' && rule.verb === 'IS' && rule.object === 'SHOOT'
+            );
+            
+            if (!turretIsShoot) {
+                // Clear all bullets if rule is not active
+                gameState.bullets = [];
+                return;
+            }
+            
+            // Find all turrets and ensure they have active bullets
+            for (let key in gameState.objects) {
+                const objects = gameState.objects[key] || [];
+                const [x, y] = key.split(',').map(Number);
+                
+                for (let obj of objects) {
+                    if (obj.type === 'object' && obj.subType === 'TURRET') {
+                        // Check if this turret already has an active bullet
+                        const turretId = obj.id;
+                        const hasActiveBullet = gameState.bullets.some(bullet => bullet.turretId === turretId);
+                        
+                        if (!hasActiveBullet) {
+                            // PENTING: Turret position adalah x,y dari key saat ini
+                            // Jangan gunakan posisi lain atau cached position
+                            console.log(`Creating new bullet for turret ${turretId} at (${x},${y})`);
+                            createBullet(x, y, -1, 0, turretId); // dx=-1 (left), dy=0
+                        }
+                    }
+                }
+            }
+        }
+
+        function createBullet(startX, startY, dx, dy, turretId) {
+            console.log(`Attempting to create bullet for turret ${turretId} at (${startX}, ${startY})`);
+
+            // The bullet should start at the same position as the turret.
+            const bulletStartX = startX;
+            const bulletStartY = startY;
+
+            // 1. Check if the spawn position is out of bounds.
+            if (bulletStartX < 0 || bulletStartX >= GRID_WIDTH || bulletStartY < 0 || bulletStartY >= GRID_HEIGHT) {
+                console.log(`Turret ${turretId} can't shoot: spawn point (${bulletStartX},${bulletStartY}) is out of bounds.`);
+                return;
+            }
+
+            // 2. Check if the spawn position is blocked by a solid object that stops bullets.
+            // Bullets are stopped by WALLs and other TURRETs. They destroy other things.
+            const spawnPosKey = `${bulletStartX},${bulletStartY}`;
+            const objectsAtSpawn = gameState.objects[spawnPosKey] || [];
+            const isBlocked = objectsAtSpawn.some(obj => 
+                (obj.type === 'object' && obj.subType === 'WALL') ||
+                (obj.type === 'object' && obj.subType === 'TURRET' && obj.id !== turretId)
+            );
+
+            if (isBlocked) {
+                console.log(`Turret ${turretId} can't shoot: spawn point (${bulletStartX},${bulletStartY}) is blocked.`);
+                return; // Don't create a bullet if the path is blocked.
+            }
+
+            // If all checks pass, create the bullet.
+            gameState.bullets.push({
+                x: bulletStartX,
+                y: bulletStartY,
+                dx: dx,
+                dy: dy,
+                turretId: turretId,
+                id: Math.random().toString(36),
+                isNew: true // Mark as a new bullet
+            });
+            
+            console.log(`TURRET SHOT: Turret ${turretId} at (${startX},${startY}) fired a bullet to (${bulletStartX},${bulletStartY}).`);
+        }
+
+        function updateBullets() {
+            const newBullets = [];
+            
+            for (let bullet of gameState.bullets) {
+                let bulletBlocked = false;
+                let bulletTeleported = false;
+
+                // --- COLLISION DETECTION AT CURRENT POSITION ---
+                // Only perform collision checks if the bullet is not new
+                if (!bullet.isNew) {
+                    const bulletPos = `${bullet.x},${bullet.y}`;
+                    const objectsAtPos = gameState.objects[bulletPos] || [];
+                    let objectsToDestroy = [];
+
+                    for (let obj of objectsAtPos) {
+                        if (obj.type === 'object') {
+                            if (hasExplosiveProperty(obj)) {
+                                bulletBlocked = true;
+                                gameState.isAnimating = true;
+                                updateUndoButton();
+                                console.log(`BULLET HIT EXPLOSIVE ${obj.subType}`);
+                                const bulletTrigger = new Set([{ type: 'bullet', subType: 'BULLET', id: bullet.id }]);
+                                setTimeout(() => triggerBombChainExplosion(bullet.x, bullet.y, bulletTrigger), 10);
+                                break; // Stop processing other objects in this cell
+                            } else if (obj.subType === 'TURRET') {
+                                // Block if it's a different turret. Ignore self.
+                                objectsToDestroy.push(obj);
+                                bulletBlocked = true;
+                                console.log(`BULLET HIT TURRET: ${obj.id === bullet.turretId ? 'SELF' : 'OTHER'}`);
+                            } else if (obj.subType === 'PORTAL1' || obj.subType === 'PORTAL2') {
+                                const portalStatus = getPortalStatus();
+                                if (portalStatus.bothActive) {
+                                    const { portal1Pos, portal2Pos } = findPortalPositions();
+                                    if (portal1Pos && portal2Pos) {
+                                        const enteringPortal1 = (obj.subType === 'PORTAL1');
+                                        const exitPortal = enteringPortal1 ? portal2Pos : portal1Pos;
+                                        
+                                        let exitX = exitPortal.x + bullet.dx;
+                                        let exitY = exitPortal.y + bullet.dy;
+
+                                        if (exitX < 0 || exitX >= GRID_WIDTH || exitY < 0 || exitY >= GRID_HEIGHT) {
+                                            bulletBlocked = true; // Block if exit is out of bounds
+                                        } else {
+                                            bullet.x = exitX;
+                                            bullet.y = exitY;
+                                            bullet.justTeleported = true; // Mark for instant move
+                                            bulletTeleported = true;
+                                            console.log(`BULLET TELEPORTED`);
+                                        }
+                                        break; // Exit object loop after teleporting
+                                    }
+                                }
+                            } else {
+                                // Check if any object has IS STOP property
+                                const objectIsStop = gameState.rules.some(r => r.subject === obj.subType && r.verb === 'IS' && r.object === 'STOP');
+                                if (objectIsStop) {
+                                    bulletBlocked = true;
+                                    console.log(`BULLET HIT ${obj.subType} (STOP) - INDESTRUCTIBLE`);
+                                } else {
+                                    objectsToDestroy.push(obj);
+                                    bulletBlocked = true;
+                                    console.log(`BULLET HIT TARGET: ${obj.subType}`);
+                                }
+                            }
+                        }
+                    }
+
+                    if (bulletBlocked && !bulletTeleported) {
+                        // Destroy objects if bullet was blocked by them
+                        if (objectsToDestroy.length > 0) {
+                            for (let objToDestroy of objectsToDestroy) {
+                                const currentObjects = gameState.objects[bulletPos];
+                                const objIndex = currentObjects.findIndex(o => o.id === objToDestroy.id);
+                                if (objIndex !== -1) {
+                                    currentObjects.splice(objIndex, 1);
+                                    checkPlayerDestroyed(objToDestroy);
+                                }
+                                if (currentObjects.length === 0) {
+                                    delete gameState.objects[bulletPos];
+                                }
+                            }
+                        }
+                        continue; // Bullet is destroyed, don't move it or keep it
+                    }
+                }
+
+                // --- MOVEMENT (only if not blocked) ---
+                if (bullet.isNew) {
+                    bullet.isNew = false; // It's no longer new after this frame
+                }
+
+                if (!bulletTeleported) {
+                    bullet.x += bullet.dx;
+                    bullet.y += bullet.dy;
+                }
+
+                // --- BOUNDS CHECK (after moving) ---
+                if (bullet.x < 0 || bullet.x >= GRID_WIDTH || bullet.y < 0 || bullet.y >= GRID_HEIGHT) {
+                    console.log(`BULLET OUT OF BOUNDS`);
+                    continue; // Don't keep this bullet
+                }
+
+                // If we reach here, the bullet survives to the next frame
+                newBullets.push(bullet);
+            }
+            
+            gameState.bullets = newBullets;
+            updateDisplay();
+        }
+
+        function isOnPortal(x, y) {
+            const objects = gameState.objects[`${x},${y}`] || [];
+            return objects.some(obj => 
+                obj.type === 'object' && (obj.subType === 'PORTAL1' || obj.subType === 'PORTAL2')
+            );
+        }
+
+        function checkPlayerDestroyed(destroyedObj) {
+            // Check if this was a player-controlled object
+            const playerObjects = getPlayerObjects();
+            const textIsControllable = isTextControllable();
+            
+            let wasPlayer = false;
+            
+            if (destroyedObj.type === 'object' && playerObjects.includes(destroyedObj.subType)) {
+                wasPlayer = true;
+            } else if (destroyedObj.type === 'text' && textIsControllable) {
+                wasPlayer = true;
+            }
+            
+            if (wasPlayer) {
+                // Check if there are still other player objects
+                setTimeout(() => {
+                    const remainingPlayerPositions = getPlayerPositions();
+                    
+                    if (remainingPlayerPositions.length === 0) {
+                        // No more player objects - game over
+                        gameState.gameLost = true;
+                        document.getElementById('loseReason').textContent = 
+                            `💥 ${destroyedObj.subType} ditembak oleh turret! Tidak ada object yang bisa dikontrol!`;
+                        document.getElementById('loseMessage').style.display = 'block';
+                        
+                        // Stop turret system
+                        if (gameState.turretShootTimer) {
+                            clearInterval(gameState.turretShootTimer);
+                            gameState.turretShootTimer = null;
+                        }
+                    }
+                }, 100);
+            }
+        }
+
+        function updateBoboDirection(direction) {
+            gameState.boboDirection = direction;
+            
+            const boboElements = document.querySelectorAll('.bobo');
+            boboElements.forEach(bobo => {
+                bobo.classList.remove('direction-up', 'direction-down', 'direction-left', 'direction-right');
+                bobo.classList.add(`direction-${direction}`);
+            });
+        }
+
+        function updateDisplay() {
+            const grid = document.getElementById('gameGrid');
+
+            // Clear only non-bullet elements from cells
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    const cell = document.getElementById(`cell-${x}-${y}`);
+                    // Remove only game objects, not bullets
+                    cell.innerHTML = ''; 
+                }
+            }
+
+            const textIsControllable = isTextControllable();
+
+            // Place objects
+            for (let key in gameState.objects) {
+                const [x, y] = key.split(',').map(Number);
+                const cell = document.getElementById(`cell-${x}-${y}`);
+                const objects = gameState.objects[key];
+
+                if (objects.length > 0) {
+                    const obj = objects[objects.length - 1];
+                    const div = document.createElement('div');
+
+                    if (obj.type === 'object') {
+                        const objType = OBJECT_TYPES[obj.subType];
+                        div.className = `object ${objType.class} retro-symbol`; // tambah class ini
+                        if (obj.subType === 'BOBO') {
+                            div.classList.add(`direction-${gameState.boboDirection}`);
+                        }
+                        if (obj.subType === 'PORTAL1' || obj.subType === 'PORTAL2') {
+                            // Force animation to run immediately
+                            requestAnimationFrame(() => {
+                                div.style.animation = 'portal-spin 3s linear infinite';
+                            });
+                        }
+                        if (obj.magneticAnimation) {
+                            div.classList.add('magnetically-moving');
+                            // Clear flag after animation
+                            setTimeout(() => {
+                                delete obj.magneticAnimation;
+                            }, 100);
+                        }
+                        if (obj.subType !== 'BOBO' && obj.subType !== 'PORTAL1' && obj.subType !== 'PORTAL2') {
+                            div.textContent = objType.symbol;
+                        }
+                    } else if (obj.type === 'text') {
+                        const textType = TEXT_TYPES[obj.subType];
+                        div.className = textType.class;
+                        if (textIsControllable) {
+                            div.className += ' player-controlled';
+                        }
+                        div.textContent = obj.subType;
+                    }
+                    cell.appendChild(div);
+                }
+            }
+
+            // --- NEW BULLET RENDERING LOGIC ---
+            const existingBulletElements = new Map();
+            document.querySelectorAll('.bullet').forEach(b => {
+                existingBulletElements.set(b.id, b);
+            });
+
+            const activeBulletIds = new Set();
+
+            for (let bullet of gameState.bullets) {
+                activeBulletIds.add(bullet.id);
+                let bulletDiv = existingBulletElements.get(bullet.id);
+
+                if (!bulletDiv) {
+                    // Create new bullet element if it doesn't exist
+                    bulletDiv = document.createElement('div');
+                    bulletDiv.className = 'bullet';
+                    bulletDiv.id = bullet.id;
+                    grid.appendChild(bulletDiv); // Add to grid container
+                }
+
+                // Calculate position relative to the grid container
+                const cellWidth = 55; // from CSS
+                const gap = 2; // from CSS
+                const padding = 15; // from CSS
+                const bulletSize = 12; // from CSS
+
+                const left = padding + bullet.x * (cellWidth + gap) + (cellWidth / 2) - (bulletSize / 2);
+                const top = padding + bullet.y * (cellWidth + gap) + (cellWidth / 2) - (bulletSize / 2);
+
+                // If bullet just teleported, disable transition for an instant move
+                if (bullet.justTeleported) {
+                    bulletDiv.style.transition = 'none';
+                } else {
+                    bulletDiv.style.transition = `left 0.04s linear, top 0.04s linear`;
+                }
+
+                bulletDiv.style.left = `${left}px`;
+                bulletDiv.style.top = `${top}px`;
+
+                // After applying the instant move, re-enable transition for next moves
+                if (bullet.justTeleported) {
+                    // We need to trigger a reflow for the transition change to apply correctly
+                    void bulletDiv.offsetWidth;
+                    bulletDiv.style.transition = `left 0.04s linear, top 0.04s linear`;
+                    delete bullet.justTeleported; // Clean up the flag
+                }
+            }
+
+            // Remove bullet elements that are no longer in the game state
+            for (let [id, element] of existingBulletElements) {
+                if (!activeBulletIds.has(id)) {
+                    element.remove();
+                }
+            }
+        }
+
+        function deepCopyObjects(objects) {
+            const copy = {};
+            for (let key in objects) {
+                copy[key] = objects[key].map(obj => ({...obj}));
+            }
+            return copy;
+        }
+
+        function undoMove() {
+
+            if (gameState.isAnimating) {
+                return; // Tidak bisa undo selama animasi
+            }
+            if (gameState.history.length > 0) {
+                const previousState = gameState.history.pop();
+                gameState.objects = previousState;
+                
+                gameState.gameWon = false;
+                gameState.gameLost = false;
+                gameState.bullets = []; // Clear bullets on undo
+                document.getElementById('winMessage').style.display = 'none';
+                document.getElementById('loseMessage').style.display = 'none';
+                document.getElementById('gameContainer').classList.remove('exploding');
+                
+                parseRules();
+                updateDisplay();
+                updateUndoButton();
+                updateRulesDisplay();
+
+                // Restart turret system if it was stopped
+                if (!gameState.turretShootTimer) {
+                    startTurretSystem();
+                }
+            }
+        }
+
+        function updateUndoButton() {
+            return;
+        }
+
+        function updateRulesDisplay() {
+            const rulesList = document.getElementById('activeRules');
+            if (rulesList) {
+                rulesList.innerHTML = '';
+                
+                gameState.rules.forEach(rule => {
+                    const li = document.createElement('li');
+                    li.textContent = `${rule.subject} ${rule.verb} ${rule.object}`;
+                    rulesList.appendChild(li);
+                });
+            }
+        }
+
+        function parseRules() {
+            gameState.rules = [];
+            
+            // Find horizontal rules
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH - 2; x++) {
+                    const pos1 = `${x},${y}`;
+                    const pos2 = `${x+1},${y}`;
+                    const pos3 = `${x+2},${y}`;
+                    
+                    const obj1 = getTopText(pos1);
+                    const obj2 = getTopText(pos2);
+                    const obj3 = getTopText(pos3);
+                    
+                    if (obj1 && obj2 && obj3 && 
+                        TEXT_TYPES[obj1]?.type === 'noun' &&
+                        TEXT_TYPES[obj2]?.type === 'verb' &&
+                        TEXT_TYPES[obj3]?.type === 'property') {
+                        gameState.rules.push({
+                            subject: obj1,
+                            verb: obj2,
+                            object: obj3
+                        });
+                    }
+                }
+            }
+            
+            // Find vertical rules
+            for (let y = 0; y < GRID_HEIGHT - 2; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    const pos1 = `${x},${y}`;
+                    const pos2 = `${x},${y+1}`;
+                    const pos3 = `${x},${y+2}`;
+                    
+                    const obj1 = getTopText(pos1);
+                    const obj2 = getTopText(pos2);
+                    const obj3 = getTopText(pos3);
+                    
+                    if (obj1 && obj2 && obj3 && 
+                        TEXT_TYPES[obj1]?.type === 'noun' &&
+                        TEXT_TYPES[obj2]?.type === 'verb' &&
+                        TEXT_TYPES[obj3]?.type === 'property') {
+                        gameState.rules.push({
+                            subject: obj1,
+                            verb: obj2,
+                            object: obj3
+                        });
+                    }
+                }
+            }
+
+            // Di akhir parseRules(), tambahkan:
+            // Filter out invalid portal rules
+            gameState.rules = gameState.rules.filter(rule => {
+                // Portal cannot be WIN
+                if ((rule.subject === 'PORTAL1' || rule.subject === 'PORTAL2') && 
+                    rule.verb === 'IS' && rule.object === 'WIN') {
+                    return false;
+                }
+                // Portal cannot SHOOT
+                if ((rule.subject === 'PORTAL1' || rule.subject === 'PORTAL2') && 
+                    rule.verb === 'IS' && rule.object === 'SHOOT') {
+                    return false;
+                }
+                return true;
+            });
+
+        }
+
+        function getTopText(pos) {
+            const objects = gameState.objects[pos];
+            if (!objects) return null;
+            
+            for (let i = objects.length - 1; i >= 0; i--) {
+                if (objects[i].type === 'text') {
+                    return objects[i].subType;
+                }
+            }
+            return null;
+        }
+
+        function getPlayerObjects() {
+            const playerObjects = [];
+            gameState.rules.forEach(rule => {
+                if (rule.verb === 'IS' && rule.object === 'YOU') {
+                    playerObjects.push(rule.subject);
+                }
+            });
+            return playerObjects;
+        }
+
+        function isTextControllable() {
+            return gameState.rules.some(rule => 
+                rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'YOU'
+            );
+        }
+
+        function getPlayerPositions() {
+            const playerObjects = getPlayerObjects();
+            const textIsControllable = isTextControllable();
+            const positions = [];
+            const addedObjectIds = new Set();
+            
+            console.log(`=== GET PLAYER POSITIONS ===`);
+            console.log(`Player object types:`, playerObjects);
+            console.log(`Text is controllable:`, textIsControllable);
+            
+            for (let key in gameState.objects) {
+                const objects = gameState.objects[key];
+                const [x, y] = key.split(',').map(Number);
+                
+                for (let obj of objects) {
+                    if (addedObjectIds.has(obj.id)) {
+                        console.log(`SKIP duplicate: ${obj.type}/${obj.subType} ID:${obj.id}`);
+                        continue;
+                    }
+                    
+                    let isPlayerControlled = false;
+                    
+                    // Check for normal objects (BOBO IS YOU, etc.)
+                    if (obj.type === 'object' && playerObjects.includes(obj.subType)) {
+                        isPlayerControlled = true;
+                        console.log(`PLAYER OBJECT: ${obj.subType} at (${x},${y}) ID:${obj.id}`);
+                    }
+                    
+                    // Check for text objects if TEXT IS YOU
+                    if (obj.type === 'text' && textIsControllable) {
+                        isPlayerControlled = true;
+                        console.log(`PLAYER TEXT: ${obj.subType} at (${x},${y}) ID:${obj.id}`);
+                    }
+                    
+                    if (isPlayerControlled) {
+                        positions.push({ x, y, obj });
+                        addedObjectIds.add(obj.id);
+                    }
+                }
+            }
+            
+            console.log(`Total player positions found: ${positions.length}`);
+            console.log(`=== END GET PLAYER POSITIONS ===\n`);
+            return positions;
+        }
+
+        function getPortalStatus() {
+            const portal1On = gameState.rules.some(rule => 
+                rule.subject === 'PORTAL1' && rule.verb === 'IS' && rule.object === 'ON'
+            );
+            const portal2On = gameState.rules.some(rule => 
+                rule.subject === 'PORTAL2' && rule.verb === 'IS' && rule.object === 'ON'
+            );
+            
+            // Check if portals have properties that disable teleportation
+            const portal1HasBlockingProperty = gameState.rules.some(rule => 
+                rule.subject === 'PORTAL1' && rule.verb === 'IS' && 
+                (rule.object === 'STOP' || rule.object === 'YOU')
+            );
+            const portal2HasBlockingProperty = gameState.rules.some(rule => 
+                rule.subject === 'PORTAL2' && rule.verb === 'IS' && 
+                (rule.object === 'STOP' || rule.object === 'YOU')
+            );
+            
+            // NEW: Check if portal objects actually exist in the game
+            const { portal1Pos, portal2Pos } = findPortalPositions();
+            const portal1Exists = portal1Pos !== null;
+            const portal2Exists = portal2Pos !== null;
+            
+            return {
+                portal1On: portal1On && !portal1HasBlockingProperty && portal1Exists,
+                portal2On: portal2On && !portal2HasBlockingProperty && portal2Exists,
+                bothActive: portal1On && portal2On && !portal1HasBlockingProperty && !portal2HasBlockingProperty && portal1Exists && portal2Exists
+            };
+        }
+
+        function findPortalPositions() {
+            let portal1Pos = null;
+            let portal2Pos = null;
+            
+            for (let key in gameState.objects) {
+                const objects = gameState.objects[key] || [];
+                const [x, y] = key.split(',').map(Number);
+                
+                for (let obj of objects) {
+                    if (obj.type === 'object') {
+                        if (obj.subType === 'PORTAL1') {
+                            portal1Pos = { x, y, key };
+                        } else if (obj.subType === 'PORTAL2') {
+                            portal2Pos = { x, y, key };
+                        }
+                    }
+                }
+            }
+            
+            return { portal1Pos, portal2Pos };
+        }
+
+        function handlePortalPushChain(pushedObj, fromX, fromY, toX, toY, portalObj, dx, dy) {
+            const movements = [];
+            const portalStatus = getPortalStatus();
+            
+            if (!portalStatus.bothActive) return null;
+            
+            const { portal1Pos, portal2Pos } = findPortalPositions();
+            if (!portal1Pos || !portal2Pos) return null;
+            
+            const enteringPortal1 = (portalObj.subType === 'PORTAL1');
+            const exitPortal = enteringPortal1 ? portal2Pos : portal1Pos;
+            
+            // Find exit position for the pushed object
+            const exitPos = findPortalExitPosition(exitPortal.x, exitPortal.y, pushedObj);
+            const exitPosKey = `${exitPos.x},${exitPos.y}`;
+            
+            // Check what's at the exit position
+            const objectsAtExit = gameState.objects[exitPosKey] || [];
+            let needToPushAtExit = [];
+            
+            for (let exitObj of objectsAtExit) {
+                if (exitObj.id === pushedObj.id) continue; // Skip self
+                
+                // Skip the exit portal itself
+                if (exitObj.type === 'object' && 
+                    (exitObj.subType === 'PORTAL1' || exitObj.subType === 'PORTAL2')) {
+                    continue;
+                }
+                
+                const isPushable = isPushableWithRules(exitObj, gameState.rules);
+                const isStop = gameState.rules.some(rule => 
+                    rule.subject === exitObj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                );
+                
+                if (isStop) {
+                    return null; // Can't push through portal
+                } else if (isPushable) {
+                    needToPushAtExit.push(exitObj);
+                }
+            }
+            
+            // Push objects at exit if needed
+            if (needToPushAtExit.length > 0 && exitPos.x !== exitPortal.x || exitPos.y !== exitPortal.y) {
+                // Calculate push direction from portal to exit
+                const exitDx = exitPos.x - exitPortal.x;
+                const exitDy = exitPos.y - exitPortal.y;
+                
+                for (let objToPush of needToPushAtExit) {
+                    const pushToX = exitPos.x + exitDx;
+                    const pushToY = exitPos.y + exitDy;
+                    
+                    const pushMovements = calculateSingleMovement(
+                        objToPush, exitPos.x, exitPos.y, pushToX, pushToY, exitDx, exitDy
+                    );
+                    
+                    if (!pushMovements) return null;
+                    movements.push(...pushMovements);
+                }
+            }
+            
+            // Add movement for the pushed object through portal
+            movements.push({
+                obj: pushedObj,
+                fromPos: `${fromX},${fromY}`,
+                toPos: exitPosKey,
+                isTeleport: true,
+                fromPortal: portalObj.subType,
+                toPortal: enteringPortal1 ? 'PORTAL2' : 'PORTAL1'
+            });
+            
+            console.log(`PUSH THROUGH PORTAL: ${pushedObj.subType} -> exit at (${exitPos.x},${exitPos.y})`);
+            
+            return movements;
+        }
+
+        function findPortalExitPosition(portalX, portalY, movingObj = null) {
+            // Priority order: bottom, right, left, top
+            const directions = [
+                { dx: 0, dy: 1 },   // bottom
+                { dx: 1, dy: 0 },   // right
+                { dx: -1, dy: 0 },  // left
+                { dx: 0, dy: -1 }   // top
+            ];
+            
+            for (let dir of directions) {
+                const newX = portalX + dir.dx;
+                const newY = portalY + dir.dy;
+                
+                // Check bounds
+                if (newX < 0 || newX >= GRID_WIDTH || newY < 0 || newY >= GRID_HEIGHT) {
+                    continue;
+                }
+                
+                const posKey = `${newX},${newY}`;
+                const objects = gameState.objects[posKey] || [];
+                
+                // Check if position is available
+                let canPlace = true;
+                for (let obj of objects) {
+                    // Skip if checking against the moving object itself
+                    if (movingObj && obj.id === movingObj.id) continue;
+                    
+                    // Check if object blocks placement
+                    if (obj.type === 'object') {
+                        const isStop = gameState.rules.some(rule => 
+                            rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                        );
+                        if (isStop) {
+                            canPlace = false;
+                            break;
+                        }
+                    } else if (obj.type === 'text') {
+                        const textIsStop = gameState.rules.some(rule => 
+                            rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'STOP'
+                        );
+                        if (textIsStop) {
+                            canPlace = false;
+                            break;
+                        }
+                    }
+                }
+                
+                if (canPlace) {
+                    return { x: newX, y: newY };
+                }
+            }
+            
+            // If all directions blocked, return portal position (overlap)
+            return { x: portalX, y: portalY };
+        }
+
+        function checkBombExplosion() {
+            const bombsToTrigger = new Map(); // posKey -> Set of objects that trigger the explosion
+            
+            // Check ALL positions for objects with BOOM property
+            for (let key in gameState.objects) {
+                const objects = gameState.objects[key] || [];
+                
+                // Find all objects with BOOM property at this position
+                const explosiveObjects = objects.filter(obj => hasExplosiveProperty(obj));
+                
+                if (explosiveObjects.length > 0) {
+                    // Find all objects (including text) at this position that could trigger explosion
+                    const triggeringObjects = objects.filter(obj => {
+                        // Skip the explosive objects themselves
+                        return !explosiveObjects.some(explosive => explosive.id === obj.id);
+                    });
+                    
+                    // If there are any objects touching the explosive object
+                    if (triggeringObjects.length > 0) {
+                        // TAMBAHKAN PENGECEKAN TELEPORTASI:
+                        // Cek apakah ada portal yang menyentuh bomb
+                        const portalTouchingBomb = triggeringObjects.find(obj => 
+                            obj.type === 'object' && (obj.subType === 'PORTAL1' || obj.subType === 'PORTAL2')
+                        );
+                        
+                        if (portalTouchingBomb) {
+                            console.log(`PORTAL ${portalTouchingBomb.subType} touching explosive at ${key}`);
+                            const portalStatus = getPortalStatus();
+                            
+                            if (portalStatus.bothActive) {
+                                console.log(`TELEPORTING BOMBS instead of exploding`);
+                                // Teleport bomb instead of exploding
+                                const { portal1Pos, portal2Pos } = findPortalPositions();
+                                const enteringPortal1 = (portalTouchingBomb.subType === 'PORTAL1');
+                                const exitPortal = enteringPortal1 ? portal2Pos : portal1Pos;
+                                
+                                // Move all explosive objects to exit portal
+                                for (let explosiveObj of explosiveObjects) {
+                                    const exitPos = findPortalExitPosition(exitPortal.x, exitPortal.y, explosiveObj);
+                                    const exitPosKey = `${exitPos.x},${exitPos.y}`;
+                                    
+                                    // Remove explosive from current position
+                                    const currentObjects = gameState.objects[key];
+                                    const explosiveIndex = currentObjects.findIndex(o => o.id === explosiveObj.id);
+                                    if (explosiveIndex !== -1) {
+                                        currentObjects.splice(explosiveIndex, 1);
+                                        console.log(`TELEPORTED: ${explosiveObj.subType} from ${key} to ${exitPosKey}`);
+                                        
+                                        // Add explosive to exit position
+                                        if (!gameState.objects[exitPosKey]) {
+                                            gameState.objects[exitPosKey] = [];
+                                        }
+                                        gameState.objects[exitPosKey].push(explosiveObj);
+                                        
+                                        // Clean up empty position
+                                        if (currentObjects.length === 0) {
+                                            delete gameState.objects[key];
+                                        }
+                                    }
+                                }
+                                
+                                // Update display after teleportation
+                                updateDisplay();
+                                continue; // Skip explosion for this position
+                            }
+                        }
+                        
+                        // If no portal teleportation, proceed with normal explosion logic
+                        if (!bombsToTrigger.has(key)) {
+                            bombsToTrigger.set(key, new Set());
+                        }
+                        
+                        // Add all objects that are touching the explosive
+                        triggeringObjects.forEach(obj => {
+                            bombsToTrigger.get(key).add(obj);
+                            console.log(`EXPLOSIVE TRIGGERED: ${explosiveObjects[0].subType} touched by ${obj.subType} at ${key}`);
+                        });
+                    }
+                }
+            }
+
+            if (bombsToTrigger.size > 0) {
+                // Trigger a chain explosion for each unique explosive position
+                bombsToTrigger.forEach((triggeringObjects, posKey) => {
+                    const [x, y] = posKey.split(',').map(Number);
+                    setTimeout(() => triggerBombChainExplosion(x, y, triggeringObjects), 10);
+                });
+            }
+        }
+
+        function hasExplosiveProperty(obj) {
+            if (obj.type === 'object') {
+                // Check regular objects (BOMB IS BOOM, etc.)
+                return gameState.rules.some(rule => 
+                    rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'BOOM'
+                );
+            } else if (obj.type === 'text') {
+                // Check text objects (TEXT IS BOOM)
+                return gameState.rules.some(rule => 
+                    rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'BOOM'
+                );
+            }
+            return false;
+        }
+
+        function triggerBombChainExplosion(startX, startY, triggeringObjects = new Set()) {
+            console.log(`CHAIN REACTION CHECK at (${startX},${startY})`);
+
+            // Check if any object has BOOM property
+            const hasAnyExplosive = gameState.rules.some(rule => 
+                rule.verb === 'IS' && rule.object === 'BOOM'
+            );
+            if (!hasAnyExplosive) return;
+
+            if (gameState.isAnimating) {
+                const key = `${startX},${startY}`;
+                const cell = document.getElementById(`cell-${startX}-${startY}`);
+                if (cell && cell.querySelector('.object') && cell.querySelector('.object').textContent === '💥') {
+                    console.log(`Skipping explosion at (${startX},${startY}) as it is already exploding.`);
+                    return;
+                }
+            }
+            
+            gameState.isAnimating = true;
+            
+            const bombsToExplode = [`${startX},${startY}`];
+            const explodedBombs = new Set();
+            const destroyedObjects = new Map();
+            const explosionPositions = new Set();
+
+            // Explicitly add the objects that triggered the explosion to the destruction list
+            // Di dalam triggerBombChainExplosion(), ganti bagian yang nge-destroy objects:
+            // If triggered by bullet (or no specific trigger), we don't need to destroy the bullet
+            if (triggeringObjects.size === 0 || [...triggeringObjects][0]?.type === 'bullet') {
+                const startPosObjects = gameState.objects[`${startX},${startY}`] || [];
+                for (const obj of startPosObjects) {
+                    if (hasExplosiveProperty(obj)) {
+                        // The explosive object itself should be marked for destruction
+                        if (!destroyedObjects.has(obj.id)) {
+                            destroyedObjects.set(obj.id, { objRef: obj, posKey: `${startX},${startY}` });
+                            console.log(`WILL DESTROY: Explosive ${obj.subType} (ID: ${obj.id}) at (${startX},${startY}) triggered by bullet`);
+                        }
+                    }
+                }
+            } else {
+                // Original code for objects triggering the explosion
+                for (const obj of triggeringObjects) {
+                    if (!destroyedObjects.has(obj.id)) {
+                        destroyedObjects.set(obj.id, { objRef: obj, posKey: `${startX},${startY}` });
+                        console.log(`WILL DESTROY: ${obj.subType} (ID: ${obj.id}) at (${startX},${startY})`);
+                    }
+                }
+            }
+            for (const obj of triggeringObjects) {
+                if (!destroyedObjects.has(obj.id)) {
+                    destroyedObjects.set(obj.id, { objRef: obj, posKey: `${startX},${startY}` });
+                    console.log(`WILL DESTROY: ${obj.subType} (ID: ${obj.id}) at (${startX},${startY})`);
+                }
+            }
+
+            // 1. Find all connected bombs via BFS
+            // 1. Find all connected explosive objects via BFS
+            while (bombsToExplode.length > 0) {
+                const bombPos = bombsToExplode.shift();
+                if (explodedBombs.has(bombPos)) continue;
+                
+                const objectsAtBombPos = gameState.objects[bombPos] || [];
+                const hasExplosiveObject = objectsAtBombPos.some(o => hasExplosiveProperty(o));
+                if (!hasExplosiveObject) continue;
+
+                explodedBombs.add(bombPos);
+                const [x, y] = bombPos.split(',').map(Number);
+
+                const adjacentPositions = [[x-1, y], [x+1, y], [x, y-1], [x, y+1]];
+                for (const [adjX, adjY] of adjacentPositions) {
+                    if (adjX < 0 || adjX >= GRID_WIDTH || adjY < 0 || adjY >= GRID_HEIGHT) continue;
+                    const adjPos = `${adjX},${adjY}`;
+                    if (explodedBombs.has(adjPos)) continue;
+                    
+                    const adjObjects = gameState.objects[adjPos] || [];
+                    if (adjObjects.some(obj => hasExplosiveProperty(obj))) {
+                        bombsToExplode.push(adjPos);
+                    }
+                }
+            }
+
+            // 2. For each exploded bomb, find objects in its blast radius
+            // 2. For each exploded object, find objects in its blast radius
+            for (const bombPos of explodedBombs) {
+                const [x, y] = bombPos.split(',').map(Number);
+                const blastArea = [[x, y], [x-1, y], [x+1, y], [x, y-1], [x, y+1]];
+
+                for (const [blastX, blastY] of blastArea) {
+                    if (blastX < 0 || blastX >= GRID_WIDTH || blastY < 0 || blastY >= GRID_HEIGHT) continue;
+                    const posKey = `${blastX},${blastY}`;
+                    explosionPositions.add(posKey);
+                    
+                    const objectsInCell = gameState.objects[posKey] || [];
+                    for (const obj of objectsInCell) {
+                        // Skip explosive objects (they get handled separately in the chain reaction)
+                        if (hasExplosiveProperty(obj)) continue;
+
+                        if (!destroyedObjects.has(obj.id)) {
+                            destroyedObjects.set(obj.id, { objRef: obj, posKey: posKey });
+                            console.log(`BLAST WILL DESTROY: ${obj.subType} (ID: ${obj.id}) at (${blastX},${blastY})`);
+                        }
+                    }
+                }
+            }
+
+            // 3. Visual Effects
+            for (let posKey of explosionPositions) {
+                const [x, y] = posKey.split(',').map(Number);
+                const cell = document.getElementById(`cell-${x}-${y}`);
+                if (cell) {
+                    cell.innerHTML = '';
+                    const explosionDiv = document.createElement('div');
+                    explosionDiv.className = 'object';
+                    explosionDiv.textContent = '💥';
+                    explosionDiv.style.fontSize = '40px';
+                    explosionDiv.style.animation = 'pulse 0.3s infinite';
+                    explosionDiv.style.background = '#ff4444';
+                    explosionDiv.style.borderRadius = '50%';
+                    cell.appendChild(explosionDiv);
+                }
+            }
+            
+            const gameContainer = document.getElementById('gameContainer');
+            gameContainer.classList.add('exploding');
+            boomSound.currentTime = 0; // Reset dari awal
+            boomSound.play(); // Mulai mainkan sound
+            document.body.style.backgroundColor = '#ff0000';
+            setTimeout(() => document.body.style.backgroundColor = '#2c3e50', 200);
+            setTimeout(() => document.body.style.backgroundColor = '#ff0000', 400);
+            setTimeout(() => document.body.style.backgroundColor = '#2c3e50', 600);
+
+            // 4. Cleanup after animation
+            setTimeout(() => {
+                gameContainer.classList.remove('exploding');
+                
+                let destroyedPlayerObjects = [];
+
+                // Remove destroyed objects
+                for (const [id, destruction] of destroyedObjects) {
+                    const { objRef, posKey } = destruction;
+                    const objects = gameState.objects[posKey];
+                    if (objects) {
+                        const objIndex = objects.findIndex(o => o.id === id);
+                        if (objIndex !== -1) {
+                            const destroyed = objects.splice(objIndex, 1)[0];
+                            if (getPlayerObjects().includes(destroyed.subType) || (isTextControllable() && destroyed.type === 'text')) {
+                                destroyedPlayerObjects.push(destroyed);
+                            }
+                        }
+                        if (objects.length === 0) delete gameState.objects[posKey];
+                    }
+                }
+
+                // Remove the bombs that exploded
+                // Remove all explosive objects that exploded
+                for (const bombPos of explodedBombs) {
+                    const objects = gameState.objects[bombPos];
+                    if (objects) {
+                        // Find and remove all explosive objects at this position
+                        for (let i = objects.length - 1; i >= 0; i--) {
+                            if (hasExplosiveProperty(objects[i])) {
+                                objects.splice(i, 1);
+                            }
+                        }
+                    }
+                }
+                updateDisplay();
+                
+                // Check for game over
+                if (destroyedPlayerObjects.length > 0 && getPlayerPositions().length === 0) {
+                    gameState.gameLost = true;
+                    const destroyedNames = [...new Set(destroyedPlayerObjects.map(d => d.subType))];
+                    document.getElementById('loseReason').textContent = 
+                        `💥 ${destroyedNames.join(', ')} YOU ARE DEAD!`;
+                    document.getElementById('loseMessage').style.display = 'block';
+                }
+                
+                gameState.isAnimating = false;
+                updateUndoButton(); // Tambahkan ini untuk re-enable button
+            }, 800);
+        }
+
+        function explodeBomb(destroyedObjects) {
+            console.log('explodeBomb called with:', destroyedObjects); // Debug
+
+            gameState.isAnimating = true;
+            
+            let destroyedNames = [];
+            const explodedBombPositions = new Set();
+            
+            // Hancurkan object yang kena ledakan DAN bomb yang meledak
+            for (let destruction of destroyedObjects) {
+                const playerObj = destruction.playerObj;
+                const bombPos = destruction.bombPos;
+                explodedBombPositions.add(bombPos);
+                
+                // 1. Remove player object yang kena ledakan
+                const objects = gameState.objects[destruction.playerPos];
+                if (objects) {
+                    const objIndex = objects.findIndex(o => o.id === playerObj.id);
+                    if (objIndex !== -1) {
+                        objects.splice(objIndex, 1);
+                        console.log(`DESTROYED: ${playerObj.type}/${playerObj.subType} at ${destruction.playerPos}`);
+                        destroyedNames.push(playerObj.subType || playerObj.type);
+                        
+                        // Clean up empty position
+                        if (objects.length === 0) {
+                            delete gameState.objects[destruction.playerPos];
+                        }
+                    }
+                }
+                
+                // 2. Remove bomb yang meledak
+                const bombObjects = gameState.objects[bombPos];
+                if (bombObjects) {
+                    // Cari bomb di posisi ini
+                    const bombIndex = bombObjects.findIndex(o => o.type === 'object' && o.subType === 'BOMB');
+                    if (bombIndex !== -1) {
+                        const bomb = bombObjects[bombIndex];
+                        bombObjects.splice(bombIndex, 1);
+                        console.log(`BOMB DESTROYED: BOMB at ${bombPos} (used up in explosion)`);
+                        
+                        // Clean up empty position
+                        if (bombObjects.length === 0) {
+                            delete gameState.objects[bombPos];
+                        }
+                    }
+                }
+                
+                // Visual feedback - ganti bomb menjadi explosion emoji (temporary)
+                const [x, y] = bombPos.split(',').map(Number);
+                const cell = document.getElementById(`cell-${x}-${y}`);
+                if (cell) {
+                    // Clear cell dan tunjukkan explosion
+                    cell.innerHTML = '';
+                    const explosionDiv = document.createElement('div');
+                    explosionDiv.className = 'object';
+                    explosionDiv.textContent = '💥';
+                    explosionDiv.style.fontSize = '40px';
+                    explosionDiv.style.animation = 'pulse 0.3s infinite';
+                    explosionDiv.style.background = '#ff4444';
+                    explosionDiv.style.borderRadius = '50%';
+                    cell.appendChild(explosionDiv);
+                }
+            }
+            
+            // Trigger animasi ledakan IMMEDIATELY
+            const gameContainer = document.getElementById('gameContainer');
+            console.log('Adding exploding class to:', gameContainer); // Debug
+            gameContainer.classList.add('exploding');
+            
+            // Buat layar berkedip merah untuk efek tambahan
+            document.body.style.backgroundColor = '#ff0000';
+            document.body.style.transition = 'background-color 0.1s';
+            
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#2c3e50';
+            }, 200);
+            
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#ff0000';
+            }, 400);
+            
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#2c3e50';
+            }, 600);
+            
+            // Setelah ledakan, cek apakah masih ada player objects
+            setTimeout(() => {
+                gameContainer.classList.remove('exploding');
+                
+                // Clear explosion visual effects dan update display normal
+                for (let bombPos of explodedBombPositions) {
+                    const [x, y] = bombPos.split(',').map(Number);
+                    const cell = document.getElementById(`cell-${x}-${y}`);
+                    if (cell) {
+                        cell.innerHTML = ''; // Clear explosion visual
+                    }
+                }
+
+                gameState.isAnimating = false;
+                
+                // Update display untuk reflect object yang hilang
+                updateDisplay();
+                
+                // Cek apakah masih ada player objects tersisa
+                const remainingPlayerPositions = getPlayerPositions();
+                
+                if (remainingPlayerPositions.length === 0) {
+                    // Game over - tidak ada player objects tersisa
+                    gameState.gameLost = true;
+                    document.getElementById('loseReason').textContent = 
+                        `💥 ${destroyedNames.join(', ')} YOU ARE DEAD!`;
+                    document.getElementById('loseMessage').style.display = 'block';
+                } else {
+                    // Masih ada player objects - game berlanjut
+                    console.log(`Objects destroyed: ${destroyedNames.join(', ')}, but ${remainingPlayerPositions.length} player objects remain`);
+                    console.log(`Bomb consumed in explosion - bomb no longer exists`);
+                }
+            }, 800);
+        }
+
+        function updateBoboExpression(direction) {
+            const bobo = document.querySelector('.bobo::before');
+            
+            if (direction === 'right') {
+                // Ubah custom properties atau class
+            } else if (direction === 'left') {
+                // Ubah ke posisi kiri
+            } else if (direction === 'up') {
+                // Ubah ke posisi atas/hilang
+            } else if (direction === 'down') {
+                // Ubah ke posisi bawah
+            }
+        }
+
+        // SELECTIVE MOVEMENT - Yang overlap tetap di tempat, yang tidak overlap bisa bergerak  
+        function movePlayer(dx, dy) {
+            if (dx > 0) gameState.boboDirection = 'right';
+            else if (dx < 0) gameState.boboDirection = 'left';
+            else if (dy > 0) gameState.boboDirection = 'down';
+            else if (dy < 0) gameState.boboDirection = 'up';
+            if (gameState.gameWon || gameState.gameLost || gameState.isAnimating) return; // TAMBAH check isAnimating
+            
+            const playerPositions = getPlayerPositions();
+            if (playerPositions.length === 0) return;
+            
+            console.log(`=== MOVEMENT DEBUG ===`);
+            console.log(`Direction: dx=${dx}, dy=${dy}`);
+            console.log(`Player positions found:`, playerPositions.length);
+            
+            const originalState = deepCopyObjects(gameState.objects);
+            
+            // NEW APPROACH: Process each object individually and check conflicts
+            const successfulMovements = [];
+            const attemptedMovements = new Map(); // destKey -> [objects trying to go there]
+            
+            // Step 1: Calculate intended destination for each player object
+            for (let pos of playerPositions) {
+                const newX = pos.x + dx;
+                const newY = pos.y + dy;
+                const destKey = `${newX},${newY}`;
+                
+                console.log(`${pos.obj.type}/${pos.obj.subType} at (${pos.x},${pos.y}) wants to go to (${newX},${newY})`);
+                
+                // Skip if out of bounds
+                if (newX < 0 || newX >= GRID_WIDTH || newY < 0 || newY >= GRID_HEIGHT) {
+                    console.log(`  BLOCKED: Out of bounds`);
+                    continue;
+                }
+                
+                // Store intended movement
+                if (!attemptedMovements.has(destKey)) {
+                    attemptedMovements.set(destKey, []);
+                }
+                attemptedMovements.get(destKey).push({
+                    pos: pos,
+                    newX: newX,
+                    newY: newY
+                });
+            }
+
+            let bombCollisionDetected = false; // TAMBAHKAN FLAG INI
+            
+            // Step 2: For each destination, check if only one object wants to go there
+            // Step 2: For each destination, check if only one object wants to go there
+            for (let [destKey, candidates] of attemptedMovements) {
+                console.log(`Destination ${destKey}: ${candidates.length} candidates`);
+                
+                // NEW: Check if conflicting objects are already overlapping at the same position
+                let allFromSamePosition = false;
+                if (candidates.length > 1) {
+                    const firstPos = `${candidates[0].pos.x},${candidates[0].pos.y}`;
+                    allFromSamePosition = candidates.every(c => 
+                        `${c.pos.x},${c.pos.y}` === firstPos
+                    );
+                    
+                    if (allFromSamePosition) {
+                        console.log(`  OVERLAPPED OBJECTS: ${candidates.length} objects moving together from same position`);
+                    }
+                }
+                
+                if (candidates.length === 1 || allFromSamePosition) {
+                    // No conflict OR objects already overlapping - try to execute movement
+                    // For overlapped objects, just process the first one (they all move together)
+                    const candidate = candidates[0];
+                    console.log(`  Processing movement: ${candidate.pos.obj.type}/${candidate.pos.obj.subType}`);
+                    
+                    const movementChain = calculateSingleMovement(
+                        candidate.pos.obj,
+                        candidate.pos.x,
+                        candidate.pos.y,
+                        candidate.newX,
+                        candidate.newY,
+                        dx,
+                        dy
+                    );
+                    
+                    if (movementChain === null && willTriggerBomb(candidate.pos.obj.type, candidate.newX, candidate.newY)) {
+                        bombCollisionDetected = true;
+                    } else if (movementChain) {
+                        console.log(`  SUCCESS: Adding ${movementChain.length} movements to queue`);
+                        
+                        // If objects are overlapping, add movements for ALL of them
+                        if (allFromSamePosition && candidates.length > 1) {
+                            // Skip the first one (already processed)
+                            for (let i = 1; i < candidates.length; i++) {
+                                const otherCandidate = candidates[i];
+                                // Simply add direct movement for other overlapped objects
+                                successfulMovements.push({
+                                    obj: otherCandidate.pos.obj,
+                                    fromPos: `${otherCandidate.pos.x},${otherCandidate.pos.y}`,
+                                    toPos: `${otherCandidate.newX},${otherCandidate.newY}`
+                                });
+                            }
+                        }
+                        
+                        successfulMovements.push(...movementChain);
+                    } else {
+                        console.log(`  BLOCKED: Movement calculation failed`);
+                    }
+                } else {
+                    // Conflict - all objects stay in place
+                    console.log(`  CONFLICT: ${candidates.length} objects want same destination - all stay in place`);
+                    candidates.forEach(c => {
+                        console.log(`    - ${c.pos.obj.type}/${c.pos.obj.subType}`);
+                    });
+                }
+            }
+            
+            console.log(`Total successful movements: ${successfulMovements.length}`);
+
+            if (bombCollisionDetected) {
+                console.log(`BOMB COLLISION - Cancelling all movements`);
+                return; // Exit early - explosion will handle everything
+            }
+            
+            // Step 3: Execute only successful movements
+            if (successfulMovements.length > 0) {
+                console.log(`EXECUTING ${successfulMovements.length} movements`);
+                executeMovements(successfulMovements);
+                
+                // Parse rules FIRST to get updated rules
+                parseRules();
+                
+                // Save for undo BEFORE checking bomb (in case bomb kills player)
+                gameState.history.push(originalState);
+                if (gameState.history.length > gameState.maxHistorySize) {
+                    gameState.history.shift();
+                }
+                
+                // Update display
+                updateDisplay();
+                updateUndoButton();
+                updateRulesDisplay();
+                
+                // Check bomb explosion IMMEDIATELY after movement
+                checkBombExplosion();
+                
+                // Only check win if game not lost
+                if (!gameState.gameLost) {
+                    checkWin();
+                }
+            } else {
+                console.log(`NO MOVEMENTS - all objects stay in place`);
+            }
+            
+            console.log(`=== END DEBUG ===\n`);
+        }
+
+        function willTriggerBomb(objType, toX, toY) {
+            const bombIsBoom = gameState.rules.some(rule => 
+                rule.subject === 'BOMB' && rule.verb === 'IS' && rule.object === 'BOOM'
+            );
+            
+            if (!bombIsBoom) return false;
+            
+            const targetPos = `${toX},${toY}`;
+            const objectsAtTarget = gameState.objects[targetPos] || [];
+            
+            // Check if there's a bomb at target position
+            const hasBomb = objectsAtTarget.some(obj => 
+                obj.type === 'object' && obj.subType === 'BOMB'
+            );
+            
+            // Only non-bomb objects trigger explosion
+            if (hasBomb && objType === 'object') {
+                return true;
+            }
+            
+            return false;
+        }
+
+        function calculateSingleMovement(obj, fromX, fromY, toX, toY, dx, dy) {
+            console.log(`  CALC MOVEMENT: ${obj.type}/${obj.subType} from (${fromX},${fromY}) to (${toX},${toY})`);
+
+            const movements = [];
+            const targetPos = `${toX},${toY}`;
+            const objectsAtTarget = gameState.objects[targetPos] || [];
+            
+            console.log(`    Objects at target (${toX},${toY}):`, objectsAtTarget.length);
+            
+            // Check for objects at destination
+            for (let targetObj of objectsAtTarget) {
+                if (targetObj.id === obj.id) {
+                    console.log(`    SKIP: Same object ID ${targetObj.id}`);
+                    continue;
+                }
+                
+                console.log(`    TARGET OBJ: ${targetObj.type}/${targetObj.subType} ID:${targetObj.id}`);
+                
+                // IMPROVED: Handle both object types and text types
+                let isStopObj = false;
+                let isPushableObj = false;
+                
+                if (targetObj.type === 'object') {
+                    // Regular object - check STOP property
+                    isStopObj = gameState.rules.some(rule => 
+                        rule.subject === targetObj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                    );
+                    isPushableObj = gameState.rules.some(rule => 
+                        rule.subject === targetObj.subType && rule.verb === 'IS' && rule.object === 'PUSH'
+                    );
+                } else if (targetObj.type === 'text') {
+                    // Text object - check TEXT IS STOP/PUSH
+                    isStopObj = gameState.rules.some(rule => 
+                        rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'STOP'
+                    );
+                    isPushableObj = gameState.rules.some(rule => 
+                        rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'PUSH'
+                    );
+                }
+                
+                console.log(`    Is STOP: ${isStopObj}, Is PUSH: ${isPushableObj}`);
+                
+                // If target object is STOP, movement is blocked
+                if (isStopObj) {
+                    console.log(`    BLOCKED by STOP object/text: ${targetObj.subType}`);
+                    return null;
+                }
+
+                if (targetObj.type === 'text' && !isPushableObj) {
+                    const textIsYou = gameState.rules.some(rule => 
+                        rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'YOU'
+                    );
+                    
+                    if (textIsYou) {
+                        // When TEXT IS YOU, text blocks become solid - nothing can overlap them
+                        console.log(`    BLOCKED: Cannot overlap text when TEXT IS YOU active`);
+                        return null;
+                    }
+                }
+                
+                // PRIORITY CHECK: If this is a portal, check teleportation FIRST before push
+                // PRIORITY CHECK: If this is a portal, check if we should teleport or push
+                if (targetObj.type === 'object' && 
+                    (targetObj.subType === 'PORTAL1' || targetObj.subType === 'PORTAL2')) {
+                    
+                    const portalStatus = getPortalStatus();
+                    const portalIsPushable = gameState.rules.some(rule => 
+                        rule.subject === targetObj.subType && rule.verb === 'IS' && rule.object === 'PUSH'
+                    );
+                    
+                    // Check if the moving object is player-controlled
+                    const isMovingObjectPlayer = getPlayerObjects().includes(obj.subType) || 
+                                                (obj.type === 'text' && isTextControllable());
+                    
+                    // If portal is pushable AND being pushed by player, skip teleportation
+                    if (portalIsPushable && isMovingObjectPlayer) {
+                        console.log(`    PORTAL IS PUSHABLE AND PUSHED BY PLAYER: Will push instead of teleport`);
+                        // Continue to push logic below - DON'T RETURN, let it fall through
+                    } else if (portalStatus.bothActive) {
+                        console.log(`    PORTAL TELEPORTATION ACTIVE: Checking teleportation`);
+                        
+                        const { portal1Pos, portal2Pos } = findPortalPositions();
+                        if (portal1Pos && portal2Pos) {
+                            const enteringPortal1 = (targetObj.subType === 'PORTAL1');
+                            const exitPortal = enteringPortal1 ? portal2Pos : portal1Pos;
+                            
+                            // Find exit position for the moving object
+                            const exitPos = findPortalExitPosition(exitPortal.x, exitPortal.y, obj);
+                            const exitPosKey = `${exitPos.x},${exitPos.y}`;
+                            
+                            console.log(`    TELEPORTING: ${obj.type}/${obj.subType} from (${fromX},${fromY}) through ${targetObj.subType} to (${exitPos.x},${exitPos.y})`);
+                            
+                            // Check what's at the exit position and handle pushing if needed
+                            const objectsAtExit = gameState.objects[exitPosKey] || [];
+                            let needToPushAtExit = [];
+                            
+                            for (let exitObj of objectsAtExit) {
+                                if (exitObj.id === obj.id) continue; // Skip self
+                                
+                                // Skip the exit portal itself
+                                if (exitObj.type === 'object' && 
+                                    (exitObj.subType === 'PORTAL1' || exitObj.subType === 'PORTAL2')) {
+                                    continue;
+                                }
+                                
+                                const isPushable = isPushableWithRules(exitObj, gameState.rules);
+                                const isStop = gameState.rules.some(rule => 
+                                    rule.subject === exitObj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                                ) || (exitObj.type === 'text' && gameState.rules.some(rule => 
+                                    rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'STOP'
+                                ));
+                                
+                                if (isStop) {
+                                    console.log(`    TELEPORT BLOCKED: Exit position has STOP object ${exitObj.subType}`);
+                                    // Don't return null yet, fall back to push logic
+                                    break;
+                                } else if (isPushable) {
+                                    needToPushAtExit.push(exitObj);
+                                }
+                            }
+                            
+                            // If teleportation is possible, do it
+                            if (!needToPushAtExit.some(exitObj => 
+                                gameState.rules.some(rule => 
+                                    rule.subject === exitObj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                                ) || (exitObj.type === 'text' && gameState.rules.some(rule => 
+                                    rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'STOP'
+                                ))
+                            )) {
+                                // Push objects at exit if needed
+                                if (needToPushAtExit.length > 0) {
+                                    // Calculate push direction from portal to exit
+                                    const exitDx = exitPos.x - exitPortal.x;
+                                    const exitDy = exitPos.y - exitPortal.y;
+                                    
+                                    for (let objToPush of needToPushAtExit) {
+                                        const pushToX = exitPos.x + exitDx;
+                                        const pushToY = exitPos.y + exitDy;
+                                        
+                                        const pushMovements = calculateSingleMovement(
+                                            objToPush, exitPos.x, exitPos.y, pushToX, pushToY, exitDx, exitDy
+                                        );
+                                        
+                                        if (!pushMovements) {
+                                            console.log(`    TELEPORT PUSH FAILED: Can't push ${objToPush.subType} at exit`);
+                                            // Fall back to push logic below
+                                            break;
+                                        }
+                                        movements.push(...pushMovements);
+                                    }
+                                }
+                                
+                                // Add teleportation movement
+                                movements.push({
+                                    obj: obj,
+                                    fromPos: `${fromX},${fromY}`,
+                                    toPos: exitPosKey,
+                                    isTeleport: true,
+                                    fromPortal: targetObj.subType,
+                                    toPortal: enteringPortal1 ? 'PORTAL2' : 'PORTAL1'
+                                });
+                                
+                                console.log(`    TELEPORT SUCCESS: ${movements.length} total movements`);
+                                return movements;
+                            }
+                        }
+                    }
+                    
+                    // If teleportation failed or not available, fall back to push logic
+                    console.log(`    TELEPORTATION NOT AVAILABLE: Checking push logic for portal`);
+                }
+                
+                // If target object is pushable (or portal that couldn't teleport)
+                if (isPushableObj) {
+                    if (targetObj.type === 'object' && 
+                        (targetObj.subType === 'PORTAL1' || targetObj.subType === 'PORTAL2')) {
+                        
+                        const portalIsPushable = gameState.rules.some(rule => 
+                            rule.subject === targetObj.subType && rule.verb === 'IS' && rule.object === 'PUSH'
+                        );
+                        
+                        if (portalIsPushable) {
+                            const pushToX = toX + dx;
+                            const pushToY = toY + dy;
+                            
+                            console.log(`    PUSHING PORTAL ${targetObj.subType} to (${pushToX},${pushToY})`);
+                            
+                            // Check bounds for pushed portal
+                            if (pushToX < 0 || pushToX >= GRID_WIDTH || pushToY < 0 || pushToY >= GRID_HEIGHT) {
+                                console.log(`    PUSH BLOCKED: out of bounds`);
+                                return null;
+                            }
+                            
+                            // Check if portal push will cause bomb explosion and handle teleportation
+                            const pushDestKey = `${pushToX},${pushToY}`;
+                            const objectsAtPushDest = gameState.objects[pushDestKey] || [];
+                            
+                            const explosiveAtDest = objectsAtPushDest.find(destObj => 
+                                destObj.type === 'object' && hasExplosiveProperty(destObj)
+                            );
+                            
+                            if (explosiveAtDest) {
+                                const portalStatus = getPortalStatus();
+                                if (portalStatus.bothActive) {
+                                    console.log(`    PORTAL PUSH TO BOMB: Teleporting bomb instead of exploding`);
+                                    const { portal1Pos, portal2Pos } = findPortalPositions();
+                                    const enteringPortal1 = (targetObj.subType === 'PORTAL1');
+                                    const exitPortal = enteringPortal1 ? portal2Pos : portal1Pos;
+                                    
+                                    if (exitPortal) {
+                                        const exitPos = findPortalExitPosition(exitPortal.x, exitPortal.y, explosiveAtDest);
+                                        const exitPosKey = `${exitPos.x},${exitPos.y}`;
+                                        
+                                        // Move portal to bomb position
+                                        movements.push({
+                                            obj: targetObj,
+                                            fromPos: `${toX},${toY}`,
+                                            toPos: pushDestKey
+                                        });
+                                        
+                                        // Teleport bomb to exit portal
+                                        movements.push({
+                                            obj: explosiveAtDest,
+                                            fromPos: pushDestKey,
+                                            toPos: exitPosKey,
+                                            isTeleport: true,
+                                            fromPortal: targetObj.subType,
+                                            toPortal: enteringPortal1 ? 'PORTAL2' : 'PORTAL1'
+                                        });
+                                        
+                                        // Continue with main object movement
+                                        movements.push({
+                                            obj: obj,
+                                            fromPos: `${fromX},${fromY}`,
+                                            toPos: `${toX},${toY}`
+                                        });
+                                        
+                                        return movements;
+                                    }
+                                }
+                            }
+
+                            // Check if this portal has active teleportation
+                            const portalStatus = getPortalStatus();
+                            const isThisPortalActive = (targetObj.subType === 'PORTAL1' && portalStatus.portal1On) ||
+                                                    (targetObj.subType === 'PORTAL2' && portalStatus.portal2On);
+
+                            if (isThisPortalActive && portalStatus.bothActive) {
+                                // Find objects at destination that should be teleported
+                                const objectsToTeleport = objectsAtPushDest.filter(destObj => {
+                                    // Skip if it has STOP property
+                                    if (destObj.type === 'object') {
+                                        return !gameState.rules.some(r => 
+                                            r.subject === destObj.subType && r.verb === 'IS' && r.object === 'STOP'
+                                        );
+                                    } else if (destObj.type === 'text') {
+                                        return !gameState.rules.some(r => 
+                                            r.subject === 'TEXT' && r.verb === 'IS' && r.object === 'STOP'
+                                        );
+                                    }
+                                    return false;
+                                });
+                                
+                                if (objectsToTeleport.length > 0) {
+                                    // Determine which portal is the exit
+                                    const { portal1Pos, portal2Pos } = findPortalPositions();
+                                    const enteringPortal1 = (targetObj.subType === 'PORTAL1');
+                                    const exitPortal = enteringPortal1 ? portal2Pos : portal1Pos;
+                                    
+                                    if (exitPortal) {
+                                        // Teleport each object at destination
+                                        for (let objToTeleport of objectsToTeleport) {
+                                            const exitPos = findPortalExitPosition(exitPortal.x, exitPortal.y, objToTeleport);
+                                            const exitPosKey = `${exitPos.x},${exitPos.y}`;
+                                            
+                                            // Check objects at exit position that need to be pushed
+                                            const objectsAtExit = gameState.objects[exitPosKey] || [];
+                                            let needToPushAtExit = [];
+                                            
+                                            for (let exitObj of objectsAtExit) {
+                                                if (exitObj.id === objToTeleport.id) continue; // Skip self
+                                                
+                                                // Skip the exit portal itself
+                                                if (exitObj.type === 'object' && 
+                                                    (exitObj.subType === 'PORTAL1' || exitObj.subType === 'PORTAL2')) {
+                                                    continue;
+                                                }
+                                                
+                                                const isPushable = isPushableWithRules(exitObj, gameState.rules);
+                                                const isStop = gameState.rules.some(rule => 
+                                                    rule.subject === exitObj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                                                ) || (exitObj.type === 'text' && gameState.rules.some(rule => 
+                                                    rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'STOP'
+                                                ));
+                                                
+                                                if (isStop) {
+                                                    // Can't teleport to this position - exit early
+                                                    console.log(`    PORTAL PUSH TELEPORT BLOCKED: Exit position has STOP object`);
+                                                    return null;
+                                                } else if (isPushable) {
+                                                    needToPushAtExit.push(exitObj);
+                                                }
+                                            }
+                                            
+                                            // Push objects at exit if needed
+                                            if (needToPushAtExit.length > 0) {
+                                                // Calculate push direction from portal to exit
+                                                const exitDx = exitPos.x - exitPortal.x;
+                                                const exitDy = exitPos.y - exitPortal.y;
+                                                
+                                                for (let objToPush of needToPushAtExit) {
+                                                    const pushToX = exitPos.x + exitDx;
+                                                    const pushToY = exitPos.y + exitDy;
+                                                    
+                                                    const pushMovements = calculateSingleMovement(
+                                                        objToPush, exitPos.x, exitPos.y, pushToX, pushToY, exitDx, exitDy
+                                                    );
+                                                    
+                                                    if (!pushMovements) {
+                                                        console.log(`    PORTAL PUSH TELEPORT FAILED: Can't push ${objToPush.subType} at exit`);
+                                                        return null; // Can't complete the chain
+                                                    }
+                                                    
+                                                    // Add push movements
+                                                    movements.push(...pushMovements);
+                                                }
+                                            }
+                                            
+                                            // Add teleportation movement for this object
+                                            movements.push({
+                                                obj: objToTeleport,
+                                                fromPos: pushDestKey,
+                                                toPos: exitPosKey,
+                                                isTeleport: true,
+                                                fromPortal: targetObj.subType,
+                                                toPortal: enteringPortal1 ? 'PORTAL2' : 'PORTAL1'
+                                            });
+                                            
+                                            console.log(`    PORTAL PUSH TELEPORT: ${objToTeleport.type}/${objToTeleport.subType} from ${pushDestKey} to ${exitPosKey}`);
+                                        }
+                                        
+                                        // Now add movement for the portal itself to move to the destination
+                                        movements.push({
+                                            obj: targetObj,
+                                            fromPos: `${toX},${toY}`,
+                                            toPos: pushDestKey
+                                        });
+                                        
+                                        // Continue with main object movement
+                                        movements.push({
+                                            obj: obj,
+                                            fromPos: `${fromX},${fromY}`,
+                                            toPos: `${toX},${toY}`
+                                        });
+                                        
+                                        return movements;
+                                    }
+                                }
+                            }
+                            
+                            // Normal portal push
+                            const pushMovements = calculateSingleMovement(
+                                targetObj, toX, toY, pushToX, pushToY, dx, dy
+                            );
+                            
+                            if (!pushMovements) {
+                                console.log(`    PUSH CHAIN FAILED`);
+                                return null;
+                            }
+                            
+                            console.log(`    PUSH CHAIN SUCCESS: ${pushMovements.length} movements`);
+                            movements.push(...pushMovements);
+                        } else {
+                            console.log(`    BLOCKED: Portal ${targetObj.subType} is not pushable and teleportation not available`);
+                            return null;
+                        }
+                        
+                    } else {
+                        // Normal object push - check if pushed object goes INTO portal
+                        const pushToX = toX + dx;
+                        const pushToY = toY + dy;
+                        
+                        console.log(`    PUSHING ${targetObj.subType} to (${pushToX},${pushToY})`);
+                        
+                        // Check bounds
+                        if (pushToX < 0 || pushToX >= GRID_WIDTH || pushToY < 0 || pushToY >= GRID_HEIGHT) {
+                            console.log(`    PUSH BLOCKED: out of bounds`);
+                            return null;
+                        }
+                        
+                        // Check if pushed object would enter portal
+                        const pushedIntoKey = `${pushToX},${pushToY}`;
+                        const pushedIntoObjects = gameState.objects[pushedIntoKey] || [];
+                        
+                        for (let pushedIntoObj of pushedIntoObjects) {
+                            if (pushedIntoObj.type === 'object' && 
+                                (pushedIntoObj.subType === 'PORTAL1' || pushedIntoObj.subType === 'PORTAL2')) {
+                                
+                                // Object is being pushed INTO portal (teleportation)
+                                const portalPushMovements = handlePortalPushChain(
+                                    targetObj, toX, toY, pushToX, pushToY, pushedIntoObj, dx, dy
+                                );
+                                
+                                if (portalPushMovements) {
+                                    movements.push(...portalPushMovements);
+                                    // Continue with main object movement
+                                    movements.push({
+                                        obj: obj,
+                                        fromPos: `${fromX},${fromY}`,
+                                        toPos: `${toX},${toY}`
+                                    });
+                                    return movements;
+                                } else {
+                                    return null;
+                                }
+                            }
+                        }
+                        
+                        // Normal push (not into portal)
+                        const pushMovements = calculateSingleMovement(
+                            targetObj, toX, toY, pushToX, pushToY, dx, dy
+                        );
+                        
+                        if (!pushMovements) {
+                            console.log(`    PUSH CHAIN FAILED`);
+                            return null;
+                        }
+                        
+                        console.log(`    PUSH CHAIN SUCCESS: ${pushMovements.length} movements`);
+                        movements.push(...pushMovements);
+                    }
+                }
+            }
+
+            // Add the main movement
+            movements.push({
+                obj: obj,
+                fromPos: `${fromX},${fromY}`,
+                toPos: `${toX},${toY}`
+            });
+            
+            console.log(`    FINAL: ${movements.length} movements in chain`);
+            return movements;
+        }
+
+        function isPushableWithRules(obj, rules) {
+            if (obj.type === 'object') {
+                return rules.some(rule => 
+                    rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'PUSH'
+                );
+            } else if (obj.type === 'text') {
+                return rules.some(rule => 
+                    rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'PUSH'
+                );
+            }
+            return false;
+        }
+
+        function executeMovements(movements) {
+            if (movements.length === 0) {
+                console.log(`EXECUTE: No movements to process`);
+                return;
+            }
+            
+            console.log(`=== EXECUTING ${movements.length} MOVEMENTS ===`);
+            const processedObjects = new Set();
+            
+            // CRITICAL: Only touch objects that are explicitly in the movements array
+            // All other objects in the game MUST remain untouched
+            
+            for (let movement of movements) {
+                if (processedObjects.has(movement.obj.id)) {
+                    console.log(`SKIP: Already processed ${movement.obj.id}`);
+                    continue;
+                }
+                
+                console.log(`MOVE: ${movement.obj.type}/${movement.obj.subType} ID:${movement.obj.id} from ${movement.fromPos} to ${movement.toPos}`);
+                processedObjects.add(movement.obj.id);
+                
+                // 1. Verify object exists at source position
+                const fromObjects = gameState.objects[movement.fromPos];
+                if (!fromObjects) {
+                    console.log(`ERROR: No objects found at source ${movement.fromPos}!`);
+                    continue;
+                }
+                
+                const objIndex = fromObjects.findIndex(o => o.id === movement.obj.id);
+                if (objIndex === -1) {
+                    console.log(`ERROR: Object ${movement.obj.id} not found at source ${movement.fromPos}!`);
+                    continue;
+                }
+                
+                // 2. Remove from source (use the actual object reference from the game state)
+                const actualObj = fromObjects[objIndex];
+                fromObjects.splice(objIndex, 1);
+                console.log(`REMOVED: ${actualObj.type}/${actualObj.subType} from ${movement.fromPos}`);
+                
+                // Clean up empty positions
+                if (fromObjects.length === 0) {
+                    delete gameState.objects[movement.fromPos];
+                    console.log(`CLEANED: Empty position ${movement.fromPos}`);
+                }
+                
+                // 3. Add to destination
+                if (!gameState.objects[movement.toPos]) {
+                    gameState.objects[movement.toPos] = [];
+                }
+                gameState.objects[movement.toPos].push(actualObj);
+                console.log(`ADDED: ${actualObj.type}/${actualObj.subType} to ${movement.toPos}`);
+            }
+            
+            console.log(`=== MOVEMENTS COMPLETE ===\n`);
+        }
+
+        function triggerWin(reason) {
+            gameState.gameWon = true;
+
+            congratsSound.currentTime = 0;
+            congratsSound.play();
+            
+            // Langsung tampilkan animasi congratulations tanpa delay
+            const congratsEl = document.getElementById('congratsAnimation');
+            congratsEl.style.display = 'block';
+            
+            // Redirect ke level berikutnya setelah animasi selesai (3 detik)
+            setTimeout(() => {
+                window.location.href = 'bobo_level_3.html';
+            }, 2000);
+        }
+
+        function checkWin() {
+            const playerPositions = getPlayerPositions();
+            
+            for (let pos of playerPositions) {
+                const posKey = `${pos.x},${pos.y}`;
+                const objects = gameState.objects[posKey] || [];
+                
+                for (let obj of objects) {
+                    // Check for regular objects that have WIN property
+                    if (obj.type === 'object') {
+                        const isWin = gameState.rules.some(rule => 
+                            rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'WIN'
+                        );
+                        if (isWin) {
+                            triggerWin(`Anda berhasil menyentuh ${obj.subType.toLowerCase()}!`);
+                            
+                            // Stop turret system
+                            if (gameState.turretShootTimer) {
+                                clearInterval(gameState.turretShootTimer);
+                                gameState.turretShootTimer = null;
+                            }
+                            return;
+                        }
+                    }
+                    
+                    // Check for text objects if TEXT IS WIN
+                    if (obj.type === 'text') {
+                        const textIsWin = gameState.rules.some(rule => 
+                            rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'WIN'
+                        );
+                        if (textIsWin) {
+                            triggerWin(`Anda berhasil menyentuh ${obj.subType.toLowerCase()}!`);
+                            
+                            // Stop turret system
+                            if (gameState.turretShootTimer) {
+                                clearInterval(gameState.turretShootTimer);
+                                gameState.turretShootTimer = null;
+                            }
+                            return;
+                        }
+                    }
+                }
+                
+                // NEW: Check if player object (including text) touches win objects
+                // This handles cases like: player text touches flag when FLAG IS WIN
+                if (pos.obj.type === 'text') {
+                    // Player is a text object, check if it touches any win objects
+                    for (let obj of objects) {
+                        if (obj.id === pos.obj.id) continue; // Skip self
+                        
+                        if (obj.type === 'object') {
+                            const objIsWin = gameState.rules.some(rule => 
+                                rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'WIN'
+                            );
+                            if (objIsWin) {
+                                triggerWin(`Anda berhasil menyentuh ${obj.subType.toLowerCase()}!`);
+                                
+                                // Stop turret system
+                                if (gameState.turretShootTimer) {
+                                    clearInterval(gameState.turretShootTimer);
+                                    gameState.turretShootTimer = null;
+                                }
+                                return;
+                            }
+                        }
+                    }
+                } else if (pos.obj.type === 'object') {
+                    // Player is a regular object, check if it touches any win objects
+                    for (let obj of objects) {
+                        if (obj.id === pos.obj.id) continue; // Skip self
+                        
+                        if (obj.type === 'object') {
+                            const objIsWin = gameState.rules.some(rule => 
+                                rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'WIN'
+                            );
+                            if (objIsWin) {
+                                triggerWin(`Anda berhasil menyentuh ${obj.subType.toLowerCase()}!`);
+                                
+                                // Stop turret system
+                                if (gameState.turretShootTimer) {
+                                    clearInterval(gameState.turretShootTimer);
+                                    gameState.turretShootTimer = null;
+                                }
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('winMessage').style.display = 'none';
+            document.getElementById('loseMessage').style.display = 'none';
+            document.getElementById('gameContainer').classList.remove('exploding');
+            boomSound.pause(); // ← TAMBAHKAN INI
+            boomSound.currentTime = 0; // ← TAMBAHKAN INI
+            gameState.gameWon = false;
+            gameState.gameLost = false;
+            
+            // Stop turret system
+            if (gameState.turretShootTimer) {
+                clearInterval(gameState.turretShootTimer);
+                gameState.turretShootTimer = null;
+            }
+            
+            initGame();
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && gameState.gameLost) {
+                e.preventDefault();
+                resetGame();
+                return;
+            }
+            if (gameState.gameLost || gameState.gameWon || gameState.isAnimating) {
+                e.preventDefault();
+                return;
+            }
+            
+            // Cegah input berulang saat tombol ditahan
+            if (keysPressed[e.key] && keysProcessed[e.key]) {
+                e.preventDefault();
+                return;
+            }
+            
+            keysPressed[e.key] = true;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(0, -1);
+                    }
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(0, 1);
+                    }
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(-1, 0);
+                    }
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(1, 0);
+                    }
+                    break;
+                case 'z':
+                case 'Z':
+                    e.preventDefault();
+                    undoMove();
+                    break;
+                case 'r':
+                case 'R':
+                    resetGame();
+                    break;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keysPressed[e.key] = false;
+            keysProcessed[e.key] = false;
+        });
+
+        // Initialize game
+        initGame();
+    </script>
+</body>
+</html>

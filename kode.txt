@@ -1,0 +1,47 @@
+.congratulations-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 72px;
+            font-weight: bold;
+            color: #f1c40f;
+            text-shadow: 3px 3px 0px #e74c3c, 6px 6px 0px #8e44ad;
+            z-index: 2000;
+            display: none;
+            animation: congratsAnimation 3s ease-in-out;
+}
+
+@keyframes congratsAnimation {
+     0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+    }
+    30% {  /* Ubah dari 50% jadi 30% biar lebih cepat */
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+    100% {
+        pacity: 0;
+        ransform: translate(-50%, -50%) scale(1);
+    }
+}
+
+<div class="congratulations-animation" id="congratsAnimation">
+        CONGRATULATIONS!
+</div>
+
+function triggerWin(reason) {
+            gameState.gameWon = true;
+            
+            // Langsung tampilkan animasi congratulations tanpa delay
+            const congratsEl = document.getElementById('congratsAnimation');
+            congratsEl.style.display = 'block';
+            
+            // Redirect ke level berikutnya setelah animasi selesai (3 detik)
+            setTimeout(() => {
+                window.location.href = 'bobo_level_2.html';
+            }, 2000);
+        }
+
+triggerWin(`Anda berhasil menyentuh ${obj.subType.toLowerCase()}!`);

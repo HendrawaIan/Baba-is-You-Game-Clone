@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOBO - Level 0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, .05) 25%, rgba(255, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .05) 75%, rgba(255, 255, 255, .05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, .05) 25%, rgba(255, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .05) 75%, rgba(255, 255, 255, .05) 76%, transparent 77%, transparent),
+                #1a1a2e;
+            background-size: 50px 50px;
+            color: white;
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #00ff00;
+            text-shadow: 
+                4px 4px 0px #000,
+                -2px -2px 0px #000;
+            letter-spacing: 2px;
+            animation: pixel-flicker 3s infinite;
+        }
+
+        @keyframes pixel-flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        .game-container {
+            background: #16213e;
+            padding: 20px;
+            border: 8px solid #0f3460;
+            box-shadow: 
+                0 0 0 4px #000,
+                inset 0 0 0 4px #000;
+            width: fit-content;
+            max-width: 95vw;
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            transition: none;
+            margin: 0 auto; /* TAMBAHKAN untuk center */
+        }
+
+        /* Animasi shaking untuk ledakan */
+        .game-container.exploding {
+            animation: explosion-shake 0.8s steps(10, end);
+            background: #ff0000 !important;
+            border-color: #ffff00 !important;
+        }
+
+        @keyframes explosion-shake {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-10px, 0); }
+            20% { transform: translate(10px, 0); }
+            30% { transform: translate(0, -10px); }
+            40% { transform: translate(0, 10px); }
+            50% { transform: translate(-10px, 0); }
+            60% { transform: translate(10px, 0); }
+            70% { transform: translate(0, -10px); }
+            80% { transform: translate(0, 10px); }
+            90% { transform: translate(-5px, 0); }
+        }
+
+        .game-area {
+            flex-shrink: 1;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(15, 55px);
+            grid-template-rows: repeat(13, 55px);
+            gap: 2px;
+            background: #000;
+            padding: 8px;
+            border: 6px solid #0f3460;
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #000;
+            width: 855px;
+            height: 745px;
+            position: relative;
+        }
+
+        .cell {
+            width: 55px;
+            height: 55px;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 300;
+            position: relative;
+            border: 2px solid #0a0a15;
+        }
+
+        .object {
+            /* existing code tetap... */
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;  /* ← UBAH JADI 45px atau 50px */
+            position: relative;
+            overflow: visible;
+            filter: drop-shadow(2px 2px 0px #000) brightness(1.1);
+            text-shadow: 
+                -2px -2px 0px #000,
+                2px -2px 0px #000,
+                -2px 2px 0px #000,
+                2px 2px 0px #000,
+                3px 3px 0px rgba(0,0,0,0.5);
+            font-weight: 200;
+            letter-spacing: 2px;
+        }
+
+        .object:hover {
+            filter: drop-shadow(2px 2px 0px #000) brightness(1.3);
+        }
+
+        /* ============================================
+        PIXEL ART SPRITE SYSTEM
+        ============================================ */
+        
+        .sprite {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            image-rendering: pixelated;
+        }
+
+        /* ============================================
+        BOBO CHARACTER - PIXEL ART STYLE
+        ============================================ */
+        
+        /* ============================================
+        BOBO CHARACTER - FULL PIXEL ART
+        ============================================ */
+        
+        .bobo {
+            width: 55px;
+            height: 55px;
+            position: relative;
+            background: transparent;
+            text-indent: -9999px !important;
+        }
+
+ 
+
+        /* Direction classes untuk BOBO */
+        .bobo.direction-up::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri tetap */
+                linear-gradient(#ff6b9d 0 0) 5px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 6px 2px / 4px 10px,
+                
+                /* Telinga kanan tetap */
+                linear-gradient(#ff6b9d 0 0) 29px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 30px 2px / 4px 10px,
+                
+                /* Kepala - pink (tanpa fitur wajah) */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        .bobo.direction-down::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri - lebih ke bawah */
+                linear-gradient(#ff6b9d 0 0) 5px 5px / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 6px 7px / 4px 10px,
+                
+                /* Telinga kanan - lebih ke bawah */
+                linear-gradient(#ff6b9d 0 0) 29px 5px / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 30px 7px / 4px 10px,
+                
+                /* Mata kiri - lebih ke bawah */
+                linear-gradient(#fff 0 0) 8px 25px / 7px 7px,
+                linear-gradient(#000 0 0) 10px 27px / 3px 3px,
+
+                /* Mata kanan - lebih ke bawah */
+                linear-gradient(#fff 0 0) 25px 25px / 7px 7px,
+                linear-gradient(#000 0 0) 27px 27px / 3px 3px,
+
+                /* Hidung - lebih ke bawah */
+                linear-gradient(#000 0 0) 18px 33px / 4px 3px,
+
+                /* Kumis kiri - lebih ke bawah */
+                linear-gradient(#000 0 0) 2px 34px / 10px 1px,
+                linear-gradient(#000 0 0) 3px 37px / 9px 1px,
+
+                /* Kumis kanan - lebih ke bawah */
+                linear-gradient(#000 0 0) 28px 34px / 10px 1px,
+                linear-gradient(#000 0 0) 28px 37px / 9px 1px,
+
+                /* Mulut - lebih ke bawah */
+                linear-gradient(#000 0 0) 16px 37px / 2px 4px,
+                linear-gradient(#000 0 0) 22px 37px / 2px 4px,
+                linear-gradient(#000 0 0) 16px 40px / 8px 1px,
+
+                /* Kepala */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        .bobo.direction-left::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri - lebih ke kiri */
+                linear-gradient(#ff6b9d 0 0) 2px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 3px 2px / 4px 10px,
+                
+                /* Telinga kanan - lebih ke kiri */
+                linear-gradient(#ff6b9d 0 0) 26px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 27px 2px / 4px 10px,
+                
+                /* Mata kiri - lebih ke kiri */
+                linear-gradient(#fff 0 0) 5px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 7px 22px / 3px 3px,
+
+                /* Mata kanan - lebih ke kiri */
+                linear-gradient(#fff 0 0) 22px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 24px 22px / 3px 3px,
+
+                /* Hidung - lebih ke kiri */
+                linear-gradient(#000 0 0) 15px 28px / 4px 3px,
+
+                /* Kumis kiri - lebih ke kiri */
+                linear-gradient(#000 0 0) 0px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 0px 32px / 9px 1px,
+
+                /* Kumis kanan - lebih ke kiri */
+                linear-gradient(#000 0 0) 25px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 25px 32px / 9px 1px,
+
+                /* Mulut - lebih ke kiri */
+                linear-gradient(#000 0 0) 13px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 19px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 13px 35px / 8px 1px,
+
+                /* Kepala */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        .bobo.direction-right::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 45px;
+            background: 
+                /* Telinga kiri - lebih ke kanan */
+                linear-gradient(#ff6b9d 0 0) 8px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 9px 2px / 4px 10px,
+                
+                /* Telinga kanan - lebih ke kanan */
+                linear-gradient(#ff6b9d 0 0) 32px 0 / 6px 15px,
+                linear-gradient(#ffb3c1 0 0) 33px 2px / 4px 10px,
+                
+                /* Mata kiri - lebih ke kanan */
+                linear-gradient(#fff 0 0) 11px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 13px 22px / 3px 3px,
+
+                /* Mata kanan - lebih ke kanan */
+                linear-gradient(#fff 0 0) 28px 20px / 7px 7px,
+                linear-gradient(#000 0 0) 30px 22px / 3px 3px,
+
+                /* Hidung - lebih ke kanan */
+                linear-gradient(#000 0 0) 21px 28px / 4px 3px,
+
+                /* Kumis kiri - lebih ke kanan */
+                linear-gradient(#000 0 0) 5px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 6px 32px / 9px 1px,
+
+                /* Kumis kanan - lebih ke kanan */
+                linear-gradient(#000 0 0) 31px 29px / 10px 1px,
+                linear-gradient(#000 0 0) 31px 32px / 9px 1px,
+
+                /* Mulut - lebih ke kanan */
+                linear-gradient(#000 0 0) 19px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 25px 32px / 2px 4px,
+                linear-gradient(#000 0 0) 19px 35px / 8px 1px,
+
+                /* Kepala */
+                linear-gradient(#ff6b9d 0 0) 0 12px / 40px 33px;
+            background-repeat: no-repeat;
+        }
+
+        
+
+        /* Walking animation - pixel style */
+        @keyframes pixel-walk {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        
+        .bobo.walking {
+            animation: pixel-walk 0.3s steps(2, end);
+        }
+
+        /* ============================================
+        WALL - BRICK PIXEL ART
+        ============================================ */
+        
+        .wall {
+            background: transparent !important;
+        }
+
+        .wall .sprite {
+            background: 
+                /* Outline */
+                linear-gradient(#000 0 0) 0 0 / 4px 100% no-repeat,
+                linear-gradient(#000 0 0) calc(100% - 4px) 0 / 4px 100% no-repeat,
+                linear-gradient(#000 0 0) 0 0 / 100% 4px no-repeat,
+                linear-gradient(#000 0 0) 0 calc(100% - 4px) / 100% 4px no-repeat,
+                /* Brick pattern */
+                repeating-linear-gradient(
+                    0deg,
+                    #7f8c8d 0px, #7f8c8d 12px,
+                    #000 12px, #000 14px,
+                    #95a5a6 14px, #95a5a6 26px,
+                    #000 26px, #000 28px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0px, transparent 24px,
+                    #000 24px, #000 26px
+                );
+            border: 4px solid #000;
+        }
+
+        /* ============================================
+        FLAG - PIXEL CHECKERED FLAG
+        ============================================ */
+        
+        .flag {
+            background: transparent !important;
+        }
+
+        .flag .sprite {
+            background: 
+                /* Pole */
+                linear-gradient(#654321 0 0) 8px 4px / 4px 48px no-repeat,
+                linear-gradient(#000 0 0) 12px 4px / 2px 48px no-repeat,
+                /* Flag - checkered pattern */
+                repeating-conic-gradient(#000 0% 25%, #f1c40f 0% 50%) 16px 12px / 28px 28px no-repeat,
+                /* Flag outline */
+                linear-gradient(#000 0 0) 14px 10px / 32px 2px no-repeat,
+                linear-gradient(#000 0 0) 14px 40px / 32px 2px no-repeat,
+                linear-gradient(#000 0 0) 14px 10px / 2px 32px no-repeat,
+                linear-gradient(#000 0 0) 44px 10px / 2px 32px no-repeat;
+            animation: pixel-flag-wave 1s steps(4, end) infinite;
+        }
+
+        @keyframes pixel-flag-wave {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(2px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(-2px); }
+        }
+
+        /* ============================================
+        ROCK - PIXEL STONE
+        ============================================ */
+        
+        .rock {
+            background: transparent !important;
+        }
+
+        .rock::before {
+            content: '';
+            width: 40px;
+            height: 40px;
+            border-radius: 40%;
+            background:
+                radial-gradient(circle at 30% 30%,
+                #c9a887 0%,
+                #a0826d 25%,
+                #8b7355 50%,
+                #6b5644 75%);
+            filter: drop-shadow(2px 2px 4px
+                rgba(0,0,0,0.5));
+            position: relative;
+        }
+
+        .rock::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            top: 8px;
+            left: 8px;
+            opacity: 0.8;
+            filter: drop-shadow(1px 1px 2px
+                rgba(0,0,0,0.3));
+        }
+
+
+        /* ============================================
+        BOMB - PIXEL BOMB
+        ============================================ */
+        
+        .bomb {
+            background: transparent !important;
+        }
+
+        .bomb .sprite {
+            position: relative;
+            background: 
+                /* Fuse */
+                linear-gradient(#8b4513 0 0) 26px 4px / 4px 12px no-repeat,
+                /* Spark */
+                linear-gradient(#ffff00 0 0) 24px 2px / 8px 4px no-repeat,
+                /* Body outline */
+                linear-gradient(#000 0 0) 12px 16px / 32px 32px no-repeat,
+                /* Body */
+                linear-gradient(#2a2a2a 0 0) 16px 20px / 24px 24px no-repeat,
+                /* Highlight */
+                linear-gradient(#4a4a4a 0 0) 20px 24px / 8px 8px no-repeat;
+            animation: pixel-bomb-blink 0.5s steps(2, end) infinite;
+        }
+
+        @keyframes pixel-bomb-blink {
+            0%, 50% { filter: brightness(1); }
+            51%, 100% { filter: brightness(1.3); }
+        }
+
+        /* ============================================
+        TURRET - PIXEL GUN
+        ============================================ */
+        
+        .turret {
+            background: transparent !important;
+        }
+
+        .turret .sprite {
+            background: 
+                /* Base outline */
+                linear-gradient(#000 0 0) 16px 20px / 24px 24px no-repeat,
+                /* Base */
+                linear-gradient(#34495e 0 0) 20px 24px / 16px 16px no-repeat,
+                /* Barrel outline */
+                linear-gradient(#000 0 0) 4px 28px / 20px 8px no-repeat,
+                /* Barrel */
+                linear-gradient(#e74c3c 0 0) 6px 30px / 16px 4px no-repeat,
+                /* Red ring */
+                linear-gradient(#c0392b 0 0) 16px 20px / 24px 4px no-repeat,
+                linear-gradient(#c0392b 0 0) 16px 40px / 24px 4px no-repeat,
+                linear-gradient(#c0392b 0 0) 16px 24px / 4px 16px no-repeat,
+                linear-gradient(#c0392b 0 0) 36px 24px / 4px 16px no-repeat;
+            animation: pixel-turret-glow 1s steps(4, end) infinite;
+        }
+
+        @keyframes pixel-turret-glow {
+            0%, 50% { filter: brightness(1); }
+            51%, 100% { filter: brightness(1.2) drop-shadow(0 0 4px #ff0000); }
+        }
+
+        .bullet {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #ffff00;
+            border: 2px solid #000;
+            z-index: 10;
+            box-shadow: 0 0 0 2px #ffaa00;
+            transition: none;
+            animation: pixel-bullet-flash 0.2s steps(2, end) infinite;
+        }
+
+        @keyframes pixel-bullet-flash {
+            0%, 50% { background: #ffff00; }
+            51%, 100% { background: #ffaa00; }
+        }
+
+        /* ============================================
+        PORTAL - PIXEL VORTEX
+        ============================================ */
+        
+        .portal1, .portal2 {
+            background: transparent !important;
+            width:50%;
+            height: 80%;
+        }
+
+        .portal1.object {
+            width: 50%;
+            height: 70%;
+            border-radius: 50%;
+            background: 
+            conic-gradient(from 0deg, #9b59b6 0deg, #6c3483 90deg, #9b59b6 180deg, #6c3483 270deg, #9b59b6 360deg),
+            radial-gradient(circle at 50% 50%, #4a235a 0%, #2a1145 50%, #1a0b2e 100%);
+            box-shadow: 
+                inset 0 0 15px rgba(155, 89, 182, 0.6),
+                0 0 20px rgba(155, 89, 182, 0.8),
+                0 0 40px rgba(155, 89, 182, 0.4),
+                inset 0 0 0 3px rgba(155, 89, 182, 0.5);
+            border: 3px solid #9b59b6;
+            animation: portal-spin 3s linear infinite;
+        }
+
+        .portal2.object {
+            width: 50%;
+            height: 70%;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at 35% 35%, rgba(230, 126, 34, 0.8), transparent 30%),
+                radial-gradient(circle at 50% 50%, #6b3410 0%, #3d1f09 50%, #1a0d04 100%);
+            box-shadow: 
+                inset 0 0 15px rgba(230, 126, 34, 0.6),
+                0 0 20px rgba(230, 126, 34, 0.8),
+                0 0 40px rgba(230, 126, 34, 0.4),
+                inset 0 0 0 3px rgba(230, 126, 34, 0.5);
+            border: 3px solid #e67e22;
+            animation: portal-spin 3s linear infinite;
+        }
+
+
+        @keyframes portal-spin {
+            0% { transform: translateZ(0) rotate(0deg); }
+            100% { transform: translateZ(0) rotate(360deg); }
+        }
+
+        .portal1.object, .portal2.object {
+            animation: portal-spin 3s linear infinite !important;
+            animation-play-state: running !important;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+
+
+        /* ============================================
+        MAGNET - PIXEL HORSESHOE
+        ============================================ */
+        
+        .magnet {
+            background: transparent !important;
+        }
+
+        .magnet .sprite {
+            background: 
+                /* Outline */
+                linear-gradient(#000 0 0) 12px 12px / 32px 36px no-repeat,
+                /* Left pole - red */
+                linear-gradient(#ff6b6b 0 0) 14px 14px / 12px 32px no-repeat,
+                /* Right pole - blue */
+                linear-gradient(#4dabf7 0 0) 30px 14px / 12px 32px no-repeat,
+                /* Center connector */
+                linear-gradient(#ddd 0 0) 18px 42px / 20px 4px no-repeat,
+                /* N and S markers */
+                linear-gradient(#fff 0 0) 16px 18px / 6px 2px no-repeat,
+                linear-gradient(#fff 0 0) 16px 22px / 2px 6px no-repeat,
+                linear-gradient(#fff 0 0) 20px 22px / 2px 6px no-repeat,
+                linear-gradient(#fff 0 0) 34px 18px / 6px 6px no-repeat;
+            animation: pixel-magnet-pulse 1s steps(4, end) infinite;
+        }
+
+        @keyframes pixel-magnet-pulse {
+            0%, 50% { filter: brightness(1); }
+            51%, 100% { filter: brightness(1.2); }
+        }
+
+        .object.magnetically-moving {
+            animation: pixel-shake 0.2s steps(2, end) infinite;
+        }
+
+        @keyframes pixel-shake {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(-2px); }
+        }
+
+        /* ============================================
+        TEXT BLOCKS - PIXEL STYLE
+        ============================================ */
+        
+        .text { 
+            background: #3498db;
+            color: white;
+            font-size: 8px;
+            text-align: center;
+            line-height: 1.2;
+            padding: 12px 8px;
+            border: 4px solid #000;
+            box-shadow: 
+                inset -2px -2px 0px #2980b9,
+                inset 2px 2px 0px #5dade2,
+                4px 4px 0px #000;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 35px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            font-weight: 100;
+        }
+
+        .text.noun { 
+            background: #000000;
+            box-shadow: 
+                inset -2px -2px 0px #d35400,
+                inset 2px 2px 0px #f39c12,
+                4px 4px 0px #000;
+        }
+        
+        .text.verb { 
+            background: #FFB800;
+            font-size: 10px;
+            color: BLACK;
+            box-shadow: 
+                inset -2px -2px 0px #8e44ad,
+                inset 2px 2px 0px #bb8fce,
+                4px 4px 0px #000;
+        }
+        
+        .text.property { 
+            background: #ffffff;
+            color: BLACK;
+            box-shadow: 
+                inset -2px -2px 0px #229954,
+                inset 2px 2px 0px #52be80,
+                4px 4px 0px #000;
+        }
+
+        .text.player-controlled {
+            animation: pixel-player-blink 1s steps(4, end) infinite;
+            box-shadow: 
+                inset -2px -2px 0px #e67e22,
+                inset 2px 2px 0px #f1c40f,
+                4px 4px 0px #000,
+                0 0 0 4px #f39c12;
+        }
+
+        @keyframes pixel-player-blink {
+            0%, 50% { border-color: #f39c12; }
+            51%, 100% { border-color: #000; }
+        }
+
+        /* ============================================
+        CONTROLS & UI - PIXEL STYLE
+        ============================================ */
+
+
+
+        /* ============================================
+        WIN/LOSE MESSAGES - PIXEL STYLE
+        ============================================ */
+
+        .win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #27ae60;
+            color: white;
+            padding: 30px;
+            border: 8px solid #000;
+            font-size: 16px;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            box-shadow: 
+                inset -4px -4px 0px #229954,
+                inset 4px 4px 0px #52be80,
+                8px 8px 0px #000;
+            font-family: 'Press Start 2P', monospace;
+            display: none !important;
+        }
+
+        .lose-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #e74c3c;
+            color: white;
+            padding: 30px;
+            border: 8px solid #000;
+            font-size: 16px;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            box-shadow: 
+                inset -4px -4px 0px #c0392b,
+                inset 4px 4px 0px #ec7063,
+                8px 8px 0px #000;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .rules-info {
+            background: #16213e;
+            padding: 15px;
+            border: 4px solid #0f3460;
+            margin-top: 20px;
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #000;
+        }
+
+        .rules-info h4 {
+            margin: 0 0 10px 0;
+            color: #f39c12;
+            font-size: 10px;
+        }
+
+        .rules-info ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #ecf0f1;
+            font-size: 7px;
+            line-height: 1.6;
+        }
+
+        .congratulations-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #f1c40f;
+            text-shadow: 
+                4px 4px 0px #000,
+                -2px -2px 0px #e74c3c;
+            z-index: 2000;
+            display: none;
+            animation: pixel-congrats 2s steps(8, end);
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        @keyframes pixel-congrats {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Scanline effect untuk retro CRT look */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <h1>BOBO - Level 0</h1>
+
+    <div class="stars" id="stars"></div>
+    
+    <div class="game-container">
+        <div class="game-area">
+            <div class="game-grid" id="gameGrid"></div>
+        </div>
+        
+    </div>
+
+    <div class="win-message" id="winMessage">
+        🎉 MENANG! 🎉<br>
+        <span id="winReason">YOU TOUCH THE FLAG!</span><br><br>
+        <button onclick="resetGame()">PLAY AGAIN</button>
+    </div>
+
+    <div class="congratulations-animation" id="congratsAnimation">
+        CONGRATULATIONS!
+    </div>
+
+    <audio id="bgm" autoplay loop>
+        <source src="./sound_effect/bobo_level.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        document.getElementById('bgm').volume = 0.37; // nilai 0-1 (0.5 = 50%)
+        const GRID_WIDTH = 15;
+        const GRID_HEIGHT = 13;
+        
+        let gameState = {
+            objects: {},
+            rules: [],
+            history: [],
+            maxHistorySize: 100000,
+            gameWon: false
+        };
+
+        const footstepSound = new Audio('sound_effect/bobo_suaraBoboJalan.mp3');
+        const congratsSound = new Audio('sound_effect/bobo_congratulations.mp3');
+        footstepSound.volume = 0.15; // Atur volume antara 0-1
+
+        const keysPressed = {};
+        const keysProcessed = {};
+
+        const OBJECT_TYPES = {
+            BOBO: { symbol: '', class: 'bobo' },
+            WALL: { symbol: '🧱', class: 'wall' },
+            FLAG: { symbol: '🏁', class: 'flag' },
+            ROCK: { symbol: '', class: 'rock' },
+            BOMB: { symbol: '💣', class: 'bomb' },
+            TURRET: { symbol: '🔫', class: 'turret' },
+            PORTAL1: { symbol: '', class: 'portal1' },
+            PORTAL2: { symbol: '', class: 'portal2' },
+            MAGNET: { symbol: '🧲', class: 'magnet' }
+        };
+
+        const TEXT_TYPES = {
+            // Nouns
+            'BOBO': { class: 'text noun', type: 'noun' },
+            'WALL': { class: 'text noun', type: 'noun' },
+            'FLAG': { class: 'text noun', type: 'noun' },
+            'ROCK': { class: 'text noun', type: 'noun' },
+            'TEXT': { class: 'text noun', type: 'noun' },
+            
+            // Verb
+            'IS': { class: 'text verb', type: 'verb' },
+            
+            // Properties
+            'YOU': { class: 'text property', type: 'property' },
+            'STOP': { class: 'text property', type: 'property' },
+            'WIN': { class: 'text property', type: 'property' },
+            'PUSH': { class: 'text property', type: 'property' }
+        };
+
+        // Generate random stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 50;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function initGame() {
+            gameState.objects = {};
+            gameState.rules = [];
+            gameState.history = [];
+            gameState.gameWon = false;
+            gameState.boboDirection = 'right';
+            
+            // Setup initial level
+            setupLevel0();
+            
+            // Create grid
+            createGrid();
+            parseRules();
+            updateDisplay();
+            updateUndoButton();
+            createStars();
+        }
+
+        function setupLevel0() {
+            placeObject(4, 6, 'BOBO')
+            placeObject(10, 6, 'FLAG');
+
+            
+            // Place rule texts - BOBO IS YOU
+            placeText(2, 10, 'BOBO');
+            placeText(3, 10, 'IS');
+            placeText(4, 10, 'YOU');
+            
+
+            
+            // FLAG IS WIN
+            placeText(10, 10, 'FLAG');
+            placeText(11, 10, 'IS');
+            placeText(12, 10, 'WIN');
+            
+            
+            // TEXT IS PUSH (semua teks bisa didorong)
+            placeText(6, 0, 'TEXT');
+            placeText(7, 0, 'IS');
+            placeText(8, 0, 'PUSH');
+        }
+
+
+
+        function placeObject(x, y, type) {
+            const key = `${x},${y}`;
+            if (!gameState.objects[key]) {
+                gameState.objects[key] = [];
+            }
+            gameState.objects[key].push({ 
+                type: 'object', 
+                subType: type,
+                id: Math.random().toString(36) // Add unique ID
+            });
+        }
+
+        function placeText(x, y, text) {
+            const key = `${x},${y}`;
+            if (!gameState.objects[key]) {
+                gameState.objects[key] = [];
+            }
+            gameState.objects[key].push({ 
+                type: 'text', 
+                subType: text,
+                id: Math.random().toString(36) // Add unique ID
+            });
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${x}-${y}`;
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function updateBoboDirection(direction) {
+            gameState.boboDirection = direction;
+            
+            const boboElements = document.querySelectorAll('.bobo');
+            boboElements.forEach(bobo => {
+                bobo.classList.remove('direction-up', 'direction-down', 'direction-left', 'direction-right');
+                bobo.classList.add(`direction-${direction}`);
+            });
+        }
+
+        function updateDisplay() {
+            // Clear all cells
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    const cell = document.getElementById(`cell-${x}-${y}`);
+                    cell.innerHTML = '';
+                }
+            }
+            
+            // Place objects
+            for (let key in gameState.objects) {
+                const [x, y] = key.split(',').map(Number);
+                const cell = document.getElementById(`cell-${x}-${y}`);
+                const objects = gameState.objects[key];
+                
+                // Display topmost object
+                if (objects.length > 0) {
+                    const obj = objects[objects.length - 1];
+                    const div = document.createElement('div');
+                    
+                    if (obj.type === 'object') {
+                        const objType = OBJECT_TYPES[obj.subType];
+                        div.className = `object ${objType.class} retro-symbol`; // tambah class ini
+                        if (obj.subType === 'BOBO') {
+                            div.classList.add(`direction-${gameState.boboDirection}`);
+                        }
+                        if (obj.subType === 'PORTAL1' || obj.subType === 'PORTAL2') {
+                            // Force animation to run immediately
+                            requestAnimationFrame(() => {
+                                div.style.animation = 'portal-spin 3s linear infinite';
+                            });
+                        }
+                        if (obj.magneticAnimation) {
+                            div.classList.add('magnetically-moving');
+                            // Clear flag after animation
+                            setTimeout(() => {
+                                delete obj.magneticAnimation;
+                            }, 100);
+                        }
+                        if (obj.subType !== 'BOBO' && obj.subType !== 'PORTAL1' && obj.subType !== 'PORTAL2') {
+                            div.textContent = objType.symbol;
+                        }
+                    } else if (obj.type === 'text') {
+                        const textType = TEXT_TYPES[obj.subType];
+                        div.className = textType.class;
+                        div.textContent = obj.subType;
+                    }
+                    
+                    cell.appendChild(div);
+                }
+            }
+        }
+
+        function updateDebugInfo() {
+            const playerObjects = getPlayerObjects();
+            const playerPositions = getPlayerPositions();
+            
+            document.getElementById('debugPlayer').textContent = playerObjects.join(', ');
+            document.getElementById('debugPositions').textContent = 
+                playerPositions.map(p => `(${p.x},${p.y})`).join(', ');
+        }
+
+        function deepCopyObjects(objects) {
+            const copy = {};
+            for (let key in objects) {
+                copy[key] = objects[key].map(obj => ({...obj}));
+            }
+            return copy;
+        }
+
+        function undoMove() {
+            if (gameState.history.length > 0) {
+                // Ambil state sebelumnya
+                const previousState = gameState.history.pop();
+                gameState.objects = previousState;
+                
+                // Reset game won status ketika undo
+                gameState.gameWon = false;
+                document.getElementById('winMessage').style.display = 'none';
+                
+                // Update tampilan
+                parseRules();
+                updateDisplay();
+                updateUndoButton();
+            }
+        }
+
+        function updateUndoButton() {
+            return;
+        }
+
+        function parseRules() {
+            gameState.rules = [];
+            
+            // Find horizontal rules
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH - 2; x++) {
+                    const pos1 = `${x},${y}`;
+                    const pos2 = `${x+1},${y}`;
+                    const pos3 = `${x+2},${y}`;
+                    
+                    const obj1 = getTopText(pos1);
+                    const obj2 = getTopText(pos2);
+                    const obj3 = getTopText(pos3);
+                    
+                    if (obj1 && obj2 && obj3 && 
+                        TEXT_TYPES[obj1]?.type === 'noun' &&
+                        TEXT_TYPES[obj2]?.type === 'verb' &&
+                        TEXT_TYPES[obj3]?.type === 'property') {
+                        gameState.rules.push({
+                            subject: obj1,
+                            verb: obj2,
+                            object: obj3
+                        });
+                    }
+                }
+            }
+            
+            // Find vertical rules
+            for (let y = 0; y < GRID_HEIGHT - 2; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    const pos1 = `${x},${y}`;
+                    const pos2 = `${x},${y+1}`;
+                    const pos3 = `${x},${y+2}`;
+                    
+                    const obj1 = getTopText(pos1);
+                    const obj2 = getTopText(pos2);
+                    const obj3 = getTopText(pos3);
+                    
+                    if (obj1 && obj2 && obj3 && 
+                        TEXT_TYPES[obj1]?.type === 'noun' &&
+                        TEXT_TYPES[obj2]?.type === 'verb' &&
+                        TEXT_TYPES[obj3]?.type === 'property') {
+                        gameState.rules.push({
+                            subject: obj1,
+                            verb: obj2,
+                            object: obj3
+                        });
+                    }
+                }
+            }
+        }
+
+        function getTopText(pos) {
+            const objects = gameState.objects[pos];
+            if (!objects) return null;
+            
+            for (let i = objects.length - 1; i >= 0; i--) {
+                if (objects[i].type === 'text') {
+                    return objects[i].subType;
+                }
+            }
+            return null;
+        }
+
+        function getPlayerObjects() {
+            const playerObjects = [];
+            gameState.rules.forEach(rule => {
+                if (rule.verb === 'IS' && rule.object === 'YOU') {
+                    playerObjects.push(rule.subject);
+                }
+            });
+            return playerObjects;
+        }
+
+        function getPlayerPositions() {
+            const playerObjects = getPlayerObjects();
+            const positions = [];
+            
+            for (let key in gameState.objects) {
+                const objects = gameState.objects[key];
+                for (let obj of objects) {
+                    if (obj.type === 'object' && playerObjects.includes(obj.subType)) {
+                        const [x, y] = key.split(',').map(Number);
+                        positions.push({ x, y, obj });
+                    }
+                }
+            }
+            
+            return positions;
+        }
+
+        function isPushable(obj) {
+            // Cek apakah objek memiliki property PUSH
+            if (obj.type === 'object') {
+                return gameState.rules.some(rule => 
+                    rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'PUSH'
+                );
+            } else if (obj.type === 'text') {
+                // Semua teks adalah pushable jika ada aturan TEXT IS PUSH
+                return gameState.rules.some(rule => 
+                    rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'PUSH'
+                );
+            }
+            return false;
+        }
+
+        function isStop(obj) {
+            if (obj.type === 'object') {
+                return gameState.rules.some(rule => 
+                    rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                );
+            }
+            return false;
+        }
+
+        function updateBoboExpression(direction) {
+            const bobo = document.querySelector('.bobo::before');
+            
+            if (direction === 'right') {
+                // Ubah custom properties atau class
+            } else if (direction === 'left') {
+                // Ubah ke posisi kiri
+            } else if (direction === 'up') {
+                // Ubah ke posisi atas/hilang
+            } else if (direction === 'down') {
+                // Ubah ke posisi bawah
+            }
+        }
+
+        function movePlayer(dx, dy) {
+            if (dx > 0) gameState.boboDirection = 'right';
+            else if (dx < 0) gameState.boboDirection = 'left';
+            else if (dy > 0) gameState.boboDirection = 'down';
+            else if (dy < 0) gameState.boboDirection = 'up';
+
+            // Jangan biarkan player bergerak jika sudah menang
+            if (gameState.gameWon) return;
+            
+            const playerPositions = getPlayerPositions();
+            
+            if (playerPositions.length === 0) return;
+            
+            // Simpan state original untuk undo
+            const originalState = deepCopyObjects(gameState.objects);
+            
+            // IMPORTANT: Freeze rules selama movement untuk avoid corruption
+            const frozenRules = [...gameState.rules];
+            
+            // Collect all movements to be made
+            const allMovements = [];
+            
+            // For each player object, calculate what needs to move
+            for (let pos of playerPositions) {
+                const newX = pos.x + dx;
+                const newY = pos.y + dy;
+                
+                // Check boundaries
+                if (newX < 0 || newX >= GRID_WIDTH || newY < 0 || newY >= GRID_HEIGHT) {
+                    continue;
+                }
+                
+                const movements = calculateMovements(pos.obj, pos.x, pos.y, newX, newY, dx, dy, frozenRules);
+                if (movements) {
+                    allMovements.push(...movements);
+                }
+            }
+            
+            if (allMovements.length > 0) {
+                // Execute all movements
+                executeMovements(allMovements);
+                
+                // Save for undo
+                gameState.history.push(originalState);
+                if (gameState.history.length > gameState.maxHistorySize) {
+                    gameState.history.shift();
+                }
+                
+                // Parse rules AFTER all movements are complete
+                parseRules();
+                updateDisplay();
+                updateUndoButton();
+                checkWin();
+            }
+        }
+
+        function calculateMovements(obj, fromX, fromY, toX, toY, dx, dy, frozenRules) {
+            const movements = [];
+            
+            // Check what's at the target position
+            const targetPos = `${toX},${toY}`;
+            const objectsAtTarget = gameState.objects[targetPos] || [];
+            
+            // Check for STOP objects using frozen rules
+            for (let targetObj of objectsAtTarget) {
+                if (targetObj.id === obj.id) continue; // Skip self
+                
+                if (targetObj.type === 'object') {
+                    const isStopObj = frozenRules.some(rule => 
+                        rule.subject === targetObj.subType && rule.verb === 'IS' && rule.object === 'STOP'
+                    );
+                    if (isStopObj) {
+                        return null; // Cannot move
+                    }
+                }
+            }
+
+     
+            
+            // Handle pushable objects using frozen rules
+            for (let targetObj of objectsAtTarget) {
+                if (targetObj.id === obj.id) continue; // Skip self
+                
+                const isPushableObj = isPushableWithRules(targetObj, frozenRules);
+                if (isPushableObj) {
+                    const pushToX = toX + dx;
+                    const pushToY = toY + dy;
+                    
+                    // Check boundaries for pushed object
+                    if (pushToX < 0 || pushToX >= GRID_WIDTH || pushToY < 0 || pushToY >= GRID_HEIGHT) {
+                        return null; // Cannot push out of bounds
+                    }
+                    
+                    // Recursively calculate movements for pushed object
+                    const pushMovements = calculateMovements(targetObj, toX, toY, pushToX, pushToY, dx, dy, frozenRules);
+                    if (!pushMovements) {
+                        return null; // Cannot push
+                    }
+                    
+                    movements.push(...pushMovements);
+                }
+            }
+            
+            // Add this object's movement
+            movements.push({
+                obj: obj,
+                fromPos: `${fromX},${fromY}`,
+                toPos: `${toX},${toY}`
+            });
+            
+            return movements;
+        }
+
+        function isPushableWithRules(obj, rules) {
+            // Cek apakah objek memiliki property PUSH menggunakan rules yang diberikan
+            if (obj.type === 'object') {
+                return rules.some(rule => 
+                    rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'PUSH'
+                );
+            } else if (obj.type === 'text') {
+                // Semua teks adalah pushable jika ada aturan TEXT IS PUSH
+                return rules.some(rule => 
+                    rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'PUSH'
+                );
+            }
+            return false;
+        }
+
+        function executeMovements(movements) {
+            // Group movements by object to avoid duplicates
+            const processedObjects = new Set();
+            
+            for (let movement of movements) {
+                if (processedObjects.has(movement.obj.id)) {
+                    continue; // Skip if already processed
+                }
+                processedObjects.add(movement.obj.id);
+                
+                // Remove from old position
+                const fromObjects = gameState.objects[movement.fromPos];
+                if (fromObjects) {
+                    const index = fromObjects.findIndex(o => o.id === movement.obj.id);
+                    if (index !== -1) {
+                        fromObjects.splice(index, 1);
+                        if (fromObjects.length === 0) {
+                            delete gameState.objects[movement.fromPos];
+                        }
+                    }
+                }
+                
+                // Add to new position
+                if (!gameState.objects[movement.toPos]) {
+                    gameState.objects[movement.toPos] = [];
+                }
+                gameState.objects[movement.toPos].push(movement.obj);
+            }
+        }
+
+        function triggerWin(reason) {
+            gameState.gameWon = true;
+
+            // TAMBAHKAN BARIS INI - Mainkan congratulations sound
+            congratsSound.currentTime = 0;
+            congratsSound.play();
+            
+            // Langsung tampilkan animasi congratulations tanpa delay
+            const congratsEl = document.getElementById('congratsAnimation');
+            congratsEl.style.display = 'block';
+            
+            // Redirect ke level berikutnya setelah animasi selesai (3 detik)
+            setTimeout(() => {
+                window.location.href = 'bobo_level_1.html';
+            }, 2000);
+        }
+
+        function checkWin() {
+            const playerPositions = getPlayerPositions();
+            
+            for (let pos of playerPositions) {
+                const posKey = `${pos.x},${pos.y}`;
+                const objects = gameState.objects[posKey] || [];
+                
+                for (let obj of objects) {
+                    // Cek win condition untuk object biasa (FLAG IS WIN, dll)
+                    if (obj.type === 'object') {
+                        const isWin = gameState.rules.some(rule => 
+                            rule.subject === obj.subType && rule.verb === 'IS' && rule.object === 'WIN'
+                        );
+                        if (isWin) {
+                            triggerWin(`Anda berhasil menyentuh ${obj.subType.toLowerCase()}!`);
+                            return;
+                        }
+                    }
+                    
+                    // FITUR BARU: Cek apakah ada rule "TEXT IS WIN" dan player menyentuh teks
+                    if (obj.type === 'text') {
+                        const textIsWin = gameState.rules.some(rule => 
+                            rule.subject === 'TEXT' && rule.verb === 'IS' && rule.object === 'WIN'
+                        );
+                        if (textIsWin) {
+                        triggerWin(`Anda berhasil menyentuh teks "${obj.subType}"! (TEXT IS WIN)`);
+                        return;
+                    }
+                    }
+                }
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('winMessage').style.display = 'none';
+            gameState.gameWon = false;
+            initGame();
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            if (gameState.gameLost || gameState.gameWon || gameState.isAnimating) {
+                e.preventDefault();
+                return;
+            }
+            
+            // Cegah input berulang saat tombol ditahan
+            if (keysPressed[e.key] && keysProcessed[e.key]) {
+                e.preventDefault();
+                return;
+            }
+            
+            keysPressed[e.key] = true;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(0, -1);
+                    }
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(0, 1);
+                    }
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(-1, 0);
+                    }
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    if (!keysProcessed[e.key]) {
+                        keysProcessed[e.key] = true;
+                        footstepSound.currentTime = 0;
+                        footstepSound.play();
+                        movePlayer(1, 0);
+                    }
+                    break;
+                case 'z':
+                case 'Z':
+                    e.preventDefault();
+                    undoMove();
+                    break;
+                case 'r':
+                case 'R':
+                    resetGame();
+                    break;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keysPressed[e.key] = false;
+            keysProcessed[e.key] = false;
+        });
+
+        // Initialize game
+        initGame();
+    </script>
+</body>
+</html>

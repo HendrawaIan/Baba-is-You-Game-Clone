@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOBO - Control Guide</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, .05) 25%, rgba(255, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .05) 75%, rgba(255, 255, 255, .05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, .05) 25%, rgba(255, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, .05) 75%, rgba(255, 255, 255, .05) 76%, transparent 77%, transparent),
+                #1a1a2e;
+            background-size: 50px 50px;
+            color: white;
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        /* Animasi star background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #00ff00;
+            text-shadow: 
+                4px 4px 0px #000,
+                -2px -2px 0px #000;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            animation: pixel-flicker 3s infinite;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #ffff00;
+            text-shadow: 2px 2px 0px #000;
+            margin-bottom: 40px;
+            animation: pixel-pulse 2s infinite;
+            text-align: center;
+            z-index: 2;
+        }
+
+        @keyframes pixel-flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        @keyframes pixel-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .controls-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 2;
+            max-width: 1200px;
+            width: 100%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .control-group {
+            background: #16213e;
+            padding: 30px;
+            border: 8px solid #0f3460;
+            box-shadow: 
+                0 0 0 4px #000,
+                inset 0 0 0 4px #000,
+                0 10px 30px rgba(0, 0, 0, 0.8);
+            position: relative;
+            transition: transform 0.3s steps(4);
+        }
+
+        .control-group:hover {
+            transform: translateY(-5px);
+        }
+
+        .control-group::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                #00ff00, 
+                #ffff00, 
+                #00ff00, 
+                transparent);
+            animation: scan-line 2s linear infinite;
+        }
+
+        @keyframes scan-line {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .control-title {
+            font-size: 14px;
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 
+                2px 2px 0px #000,
+                -1px -1px 0px #000;
+            letter-spacing: 1px;
+        }
+
+        /* Arrow Keys Layout */
+        .arrow-keys {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(2, 60px);
+            gap: 8px;
+            position: relative;
+        }
+
+        .key {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #2a2a3e 0%, #16213e 100%);
+            border: 4px solid #0f3460;
+            box-shadow: 
+                inset 0 -4px 0 #0a0a15,
+                inset 0 -8px 0 #16213e,
+                0 0 0 2px #000,
+                0 4px 0 #000,
+                0 8px 0 rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #00ff00;
+            text-shadow: 2px 2px 0px #000;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.1s steps(2);
+        }
+
+        .key:hover {
+            transform: translateY(4px);
+            box-shadow: 
+                inset 0 -4px 0 #0a0a15,
+                inset 0 -8px 0 #16213e,
+                0 0 0 2px #000,
+                0 2px 0 #000,
+                0 4px 0 rgba(0,0,0,0.5);
+            background: linear-gradient(135deg, #3a3a4e 0%, #26314e 100%);
+        }
+
+        .key:active {
+            transform: translateY(8px);
+            box-shadow: 
+                inset 0 -2px 0 #0a0a15,
+                inset 0 -4px 0 #16213e,
+                0 0 0 2px #000;
+            background: linear-gradient(135deg, #4a4a5e 0%, #36415e 100%);
+        }
+
+        .key.up { grid-column: 2; grid-row: 1; }
+        .key.left { grid-column: 1; grid-row: 2; }
+        .key.down { grid-column: 2; grid-row: 2; }
+        .key.right { grid-column: 3; grid-row: 2; }
+
+        /* Special Keys */
+        .special-key {
+            width: auto;
+            min-width: 120px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #2a2a3e 0%, #16213e 100%);
+            border: 4px solid #0f3460;
+            box-shadow: 
+                inset 0 -4px 0 #0a0a15,
+                inset 0 -8px 0 #16213e,
+                0 0 0 2px #000,
+                0 4px 0 #000,
+                0 8px 0 rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 12px;
+            color: #ffff00;
+            text-shadow: 2px 2px 0px #000;
+            cursor: pointer;
+            transition: all 0.1s steps(2);
+            margin: 0 auto;
+        }
+
+        .special-key:hover {
+            transform: translateY(4px);
+            box-shadow: 
+                inset 0 -4px 0 #0a0a15,
+                inset 0 -8px 0 #16213e,
+                0 0 0 2px #000,
+                0 2px 0 #000,
+                0 4px 0 rgba(0,0,0,0.5);
+            background: linear-gradient(135deg, #3a3a4e 0%, #26314e 100%);
+        }
+
+        .plus-sign {
+            font-size: 20px;
+            color: #00ff00;
+        }
+
+        /* Single Key */
+        .single-key {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2a2a3e 0%, #16213e 100%);
+            border: 4px solid #0f3460;
+            box-shadow: 
+                inset 0 -4px 0 #0a0a15,
+                inset 0 -8px 0 #16213e,
+                0 0 0 2px #000,
+                0 4px 0 #000,
+                0 8px 0 rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #ff6b9d;
+            text-shadow: 2px 2px 0px #000;
+            cursor: pointer;
+            transition: all 0.1s steps(2);
+            margin: 0 auto;
+        }
+
+        .single-key:hover {
+            transform: translateY(4px);
+            box-shadow: 
+                inset 0 -4px 0 #0a0a15,
+                inset 0 -8px 0 #16213e,
+                0 0 0 2px #000,
+                0 2px 0 #000,
+                0 4px 0 rgba(0,0,0,0.5);
+            background: linear-gradient(135deg, #3a3a4e 0%, #26314e 100%);
+        }
+
+        .description {
+            margin-top: 20px;
+            font-size: 10px;
+            color: #00ffff;
+            text-align: center;
+            text-shadow: 1px 1px 0px #000;
+            line-height: 1.5;
+        }
+
+        /* Animated arrow icons */
+        .arrow-icon {
+            display: inline-block;
+            animation: arrow-bounce 1s infinite;
+        }
+
+        @keyframes arrow-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        /* Glow effect */
+        .glow {
+            animation: glow-pulse 2s infinite;
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+            }
+            50% {
+                filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.8));
+            }
+        }
+
+        /* Connecting lines */
+        .connector {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: repeating-linear-gradient(
+                0deg,
+                #00ff00,
+                #00ff00 3px,
+                transparent 3px,
+                transparent 6px
+            );
+            animation: connector-flow 1s linear infinite;
+        }
+
+        @keyframes connector-flow {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(6px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 20px; }
+            .subtitle { font-size: 10px; }
+            .controls-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .control-group {
+                padding: 20px;
+            }
+            .key {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            .arrow-keys {
+                grid-template-columns: repeat(3, 50px);
+                grid-template-rows: repeat(2, 50px);
+            }
+        }
+
+        /* Instruksi tekan tombol */
+        .press-any-key {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #ffff00;
+            text-shadow: 
+                2px 2px 0px #000,
+                -1px -1px 0px #000;
+            animation: blink 1.5s infinite;
+            z-index: 10;
+            text-align: center;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+
+        /* Flash transition */
+        .flash-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            animation: flash-effect 0.5s ease-out;
+        }
+
+        @keyframes flash-effect {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #00ff00;
+            text-shadow: 
+                4px 4px 0px #000,
+                -2px -2px 0px #000;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            animation: pixel-flicker 3s infinite;
+            text-align: center;
+            z-index: 2;
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #ffff00;
+            text-shadow: 2px 2px 0px #000;
+            margin-bottom: 40px;
+            animation: pixel-pulse 2s infinite;
+            text-align: center;
+            z-index: 2;
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Animated stars background -->
+    <div class="stars" id="stars"></div>
+
+    <h1>Control Guide</h1>
+    <div class="subtitle">BOBO THE BOMB</div>
+
+    <div class="controls-container">
+        <!-- Movement Controls -->
+        <div class="control-group">
+            <div class="control-title glow">Move</div>
+            <div class="arrow-keys">
+                <div class="key up" data-key="ArrowUp">
+                    <span class="arrow-icon">▲</span>
+                </div>
+                <div class="key left" data-key="ArrowLeft">
+                    <span class="arrow-icon">◄</span>
+                </div>
+                <div class="key down" data-key="ArrowDown">
+                    <span class="arrow-icon">▼</span>
+                </div>
+                <div class="key right" data-key="ArrowRight">
+                    <span class="arrow-icon">►</span>
+                </div>
+            </div>
+            <div class="description">
+                USE ARROW KEYS<br>
+                TO MOVE BOBO
+            </div>
+        </div>
+
+        <!-- Undo Control -->
+        <div class="control-group">
+            <div class="control-title glow">UNDO YOUR MOVE</div>
+            <div class="special-key">
+                <div class="single-key">Z</div>
+            </div>
+            <div class="description">
+                CANCEL MOVE<br>
+            </div>
+        </div>
+
+        <!-- Restart Control -->
+        <div class="control-group">
+            <div class="control-title glow">RESTART LEVEL</div>
+            <div class="special-key">
+                <div class="single-key">R</div>
+            </div>
+            <div class="description">
+                START AGAIN<br>
+                FROM BEGINNNING
+            </div>
+        </div>
+    </div>
+
+    <div class="press-any-key">PRESS ENTER TO START</div>
+
+    <script>
+        // Generate random stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 50;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        createStars();
+
+        // Keyboard interaction
+        const keys = document.querySelectorAll('.key, .special-key, .single-key');
+        
+        // Visual feedback for actual keyboard presses
+        document.addEventListener('keydown', (e) => {
+            let selector = '';
+            
+            if (e.key === 'ArrowUp') selector = '.key.up';
+            else if (e.key === 'ArrowDown') selector = '.key.down';
+            else if (e.key === 'ArrowLeft') selector = '.key.left';
+            else if (e.key === 'ArrowRight') selector = '.key.right';
+            else if (e.ctrlKey && e.key.toLowerCase() === 'z') selector = '.special-key';
+            else if (e.key.toLowerCase() === 'r') selector = '.single-key';
+            
+            if (selector) {
+                const key = document.querySelector(selector);
+                if (key) {
+                    key.style.transform = 'translateY(8px)';
+                    key.style.boxShadow = `
+                        inset 0 -2px 0 #0a0a15,
+                        inset 0 -4px 0 #16213e,
+                        0 0 0 2px #000
+                    `;
+                    key.style.background = 'linear-gradient(135deg, #4a4a5e 0%, #36415e 100%)';
+                    
+                    // Add glow effect
+                    key.classList.add('glow');
+                }
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            let selector = '';
+            
+            if (e.key === 'ArrowUp') selector = '.key.up';
+            else if (e.key === 'ArrowDown') selector = '.key.down';
+            else if (e.key === 'ArrowLeft') selector = '.key.left';
+            else if (e.key === 'ArrowRight') selector = '.key.right';
+            else if (e.key.toLowerCase() === 'z') selector = '.special-key';
+            else if (e.key.toLowerCase() === 'r') selector = '.single-key';
+            
+            if (selector) {
+                const key = document.querySelector(selector);
+                if (key) {
+                    key.style.transform = '';
+                    key.style.boxShadow = '';
+                    key.style.background = '';
+                    
+                    // Remove glow effect after a delay
+                    setTimeout(() => {
+                        key.classList.remove('glow');
+                    }, 300);
+                }
+            }
+        });
+
+        // Click animation
+        keys.forEach(key => {
+            key.addEventListener('click', function() {
+                this.style.transform = 'translateY(8px)';
+                this.style.boxShadow = `
+                    inset 0 -2px 0 #0a0a15,
+                    inset 0 -4px 0 #16213e,
+                    0 0 0 2px #000
+                `;
+                this.style.background = 'linear-gradient(135deg, #4a4a5e 0%, #36415e 100%)';
+                
+                setTimeout(() => {
+                    this.style.transform = '';
+                    this.style.boxShadow = '';
+                    this.style.background = '';
+                }, 150);
+            });
+        });
+
+        // Prevent Ctrl+Z from actually undoing in browser
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'z') {
+                e.preventDefault();
+            }
+        });
+
+        let keyPressed = false;
+
+        // Fungsi untuk transisi ke level
+        function transitionToLevel() {
+            if (keyPressed) return; // Prevent multiple triggers
+            keyPressed = true;
+
+            const transitionSound = new Audio('sound_effect/bobo_pressAnyButton.mp3');
+            transitionSound.volume = 0.4; // Sesuaikan volume sesuai kebutuhan
+
+            transitionSound.play();
+
+
+            
+            // Create flash effect
+            const flash = document.createElement('div');
+            flash.className = 'flash-transition';
+            document.body.appendChild(flash);
+            
+            // Trigger animation
+            setTimeout(() => {
+                flash.style.animation = 'flash-effect 0.5s ease-out';
+            }, 5000);
+            
+            // Redirect after flash
+            setTimeout(() => {
+                window.location.href = 'bobo_level_0.html';
+            }, 450);
+        }
+
+        // Listen for any key press to start
+        document.addEventListener('keydown', (e) => {
+            if (keyPressed) return;
+            
+            // Only Enter key will trigger transition
+            if (e.key === 'Enter') {
+                transitionToLevel();
+            }
+        });
+
+    </script>
+</body>
+</html>
